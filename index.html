@@ -1,0 +1,1296 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MINI OVERDUNGEON</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101429;color:#fff5dc;font:16px system-ui,sans-serif}
+main{max-width:1080px;margin:3vh auto;padding:0 12px}
+#game{position:relative;overflow:hidden;touch-action:none;user-select:none;background:#202342;border:4px solid #434970;border-radius:12px;box-shadow:0 7px #080c21;text-align:center;font-weight:bold}
+#field{position:relative}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#world{height:clamp(300px,min(48vw,62svh),535px)}
+button{font:inherit;color:inherit;cursor:pointer;border:2px solid #61688e;border-radius:8px;background:#303759;padding:8px 14px;box-shadow:0 3px #0e1028}
+button:active{translate:0 2px}
+button:hover{filter:brightness(1.12)}
+#sound,#pause{position:absolute;top:9px;right:9px;padding:5px 10px;height:36px;font-size:13px}
+#pause{right:83px}
+.gold{background:linear-gradient(#fff293 6%,#ffcf45 12%,#ffad24 90%);color:#442141;border:3px solid #37203d;box-shadow:0 4px #c15929,0 7px #301939,inset 0 0 0 2px #ffeb83;font-size:clamp(16px,2.2vw,24px);font-weight:900;padding:10px 2em}
+#start{position:absolute;top:76%;left:50%;transform:translate(-50%,-50%);white-space:nowrap}
+#guide{display:grid;gap:6px;justify-content:center;text-align:left;padding:17px 0 21px;font-size:clamp(13px,1.6vw,17px)}
+i{color:#ffda66;font-style:normal;margin-right:12px}
+#hud{position:absolute;top:9px;left:2%;text-align:left;font-size:14px;text-shadow:1px 1px #101429;background:#171a38ea;border-radius:7px;padding:6px 10px;width:min(60%,350px,100% - 134px)}
+meter,progress{display:block;width:100%;height:10px;border:none;background:#11162c;accent-color:#50efff;margin:4px 0}
+progress::-webkit-progress-bar{background:#10152f}
+progress::-webkit-progress-value{background:var(--bar,#5ce8ff)}
+#hp{--bar:#ff6574}
+#boss{--bar:#ef82ff}
+#tray{padding:10px 3% 16px;font-size:14px}
+#stats{display:flex;align-items:center;gap:10px;white-space:nowrap}
+#stats progress{flex:1;min-width:20px}
+#hint{color:#ffdf85;height:29px;padding-top:3px}
+#hand,#choices{display:flex;justify-content:center;gap:1.4%}
+.card{width:22%;max-width:166px;position:relative;line-height:1.4;border:3px solid var(--c);box-shadow:inset 0 0 0 2px #151932,0 4px #10142b;background:linear-gradient(#3b446b,#222642);padding:5px 1px 8px}
+.card canvas{width:80%;max-height:82px;object-fit:contain;margin:auto}
+.card b{position:absolute;left:3px;top:3px;border-radius:50%;background:#1758ad;border:2px solid #86faff;width:25px;color:white}
+small{display:block;font-size:.85em;color:#c9d1f3}
+.dim{filter:saturate(.4);opacity:.62}
+.pick{outline:3px solid #ffe465;transform:translateY(-5px)}
+#modal{position:absolute;inset:0;background:#11132bdc;display:grid;align-content:center;justify-items:center;gap:20px;padding:10px}
+h1{font-size:clamp(21px,4vw,38px);margin:0;color:#ffda66}
+#choices{width:100%;gap:10px;flex-wrap:wrap}
+#choices button:not(.gold){padding:20px;width:min(30%,240px);border-color:#dfbd74}
+#choices small{margin-top:8px}
+#note{line-height:1.8}
+section{margin:36px 0 60px;color:#c4cbe4;font-size:14px}
+h2{color:white;font-size:18px}
+pre{padding:16px;background:#080d21;white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:640px){
+ main{margin:0;padding:0}
+ #game{border:0;border-radius:0}
+ #world{height:clamp(292px,58svh,510px)}
+ #tray{padding:10px 5px 16px;font-size:12px}
+ .card{width:24%;font-size:clamp(11px,3.4vw,15px)}
+ .card canvas{margin-top:12px}
+ .card b{width:21px}
+ #hud{font-size:12px}
+ #start{top:84%;padding:9px 1.4em}
+ #choices button:not(.gold){width:92%;padding:12px}
+ section{padding:0 16px}
+}
+</style>
+
+<main>
+<div id="game">
+ <div id="field">
+  <canvas id="world" aria-label="戦場"></canvas>
+  <div id="hud" hidden>
+   <span id="wave"></span>
+   <progress id="hp" max="300"></progress>
+   <progress id="boss" hidden></progress>
+  </div>
+  <button id="start" class="gold">▶　冒険スタート</button>
+  <button id="pause" hidden>Ⅱ</button>
+  <button id="sound">音 ON</button>
+ </div>
+
+ <div id="guide">
+  <div><i>01</i>時間でたまるエネルギーでカードを使おう</div>
+  <div><i>02</i>召喚・罠は戦場をタップ、魔法は即発動</div>
+  <div><i>03</i>右の城を守り、全5ウェーブと竜王に挑もう</div>
+ </div>
+
+ <div id="tray" hidden>
+  <div id="stats">
+   <span id="power"></span>
+   <progress id="mana" max="10"></progress>
+   <span id="pile"></span>
+  </div>
+  <div id="hint"></div>
+  <div id="hand"></div>
+ </div>
+
+ <div id="modal" hidden>
+  <h1 id="heading"></h1>
+  <div id="note"></div>
+  <div id="choices"></div>
+ </div>
+</div>
+
+<section>
+ <h2>このゲームについて</h2>
+ <p>このゲームは GPT-6.3-Astra にプロンプトで作らせた実験作です。</p>
+ <pre id="prompt">あなたはゲーム開発者です。単一の index.html ファイルだけで動く、リアルタイムカードバトル型のローグライトゲームを、Canvas 2D（JavaScript）で作ってください。外部アセット（画像・音源ファイル）は使わず、キャラクターはCanvasの図形描画、音はWeb Audioのオシレータで合成すること。
+
+
+- リアルタイム進行のカードバトル。敵は画面左からウェーブで押し寄せ、右端の自陣（拠点）へ進む。自陣HPが0になると敗北
+- プレイヤーは時間で回復するエネルギーを使い、手札のカードをタップ（クリック）して使う
+- カードの種類は3系統：
+- 召喚：味方ユニットを戦場に出す。ユニットは自動で敵と戦う（近接・遠距離・タンクなど役割を持たせる）
+- 罠・設置：通る敵にダメージや足止めを与える
+- 魔法：範囲ダメージ、回復、バフなどの即時効果
+- カードは最低12種類、敵は最低5種類＋ボス1体を用意する
+
+
+- 1ラン＝5ウェーブ＋最終ボス。ウェーブを生き残るたびに、3つの候補から1つを選んで報酬を得る（新しいカードの追加／カードの強化／レリック獲得）
+- レリック（遺物）はラン中ずっと効くパッシブ効果（例：エネルギー回復速度アップ、召喚ユニットHPアップ、初期エネルギー増）。最低6種類
+- デッキは初期10枚前後。手札は4枚、カードを使うと山札から補充し、山札が尽きたら捨て札をシャッフルして再利用する
+- クリア時はクリアタイムと到達ウェーブ、敗北時も到達ウェーブを表示して、リトライできる
+
+
+- 明るくカラフルなファンタジー調。敵味方は図形を組み合わせたドット絵風スプライト（スライム、スケルトン、騎士、魔法使い、ドラゴン等が図形で判別できること）
+- ダメージ数字のポップ、撃破時の小さな破裂エフェクト、画面シェイク（控えめ）など、触って楽しい手触りを入れる
+- HUD：自陣HP、エネルギーゲージ、手札、ウェーブ表示、ボス時はボスHPバー
+- タイトル画面（ゲーム名は「MINI OVERDUNGEON（仮）」でよい）と、遊び方を3行で示す説明
+
+
+- PC・スマホ共通：カードをタップで選択し、召喚・設置系は戦場をタップして配置、魔法は対象不要なら即発動
+- スマホの縦画面でも遊べるレイアウト（戦場が上、手札が下）。meta viewport と touch-action: none を含める
+
+
+- ファイルは index.html 1つだけ。ライブラリも使わず、素のJavaScript＋Canvasで書く
+- requestAnimationFrame で60fpsを目指し、ユニット数が増えても重くならないよう上限を設ける
+- ブラウザでそのまま開いてエラーなく動くこと
+
+
+ゲーム画面の下に「このゲームについて」というセクションを作り、次を入れること：
+- 「このゲームは GPT-6.3-Astra にプロンプトで作らせた実験作です」という趣旨の一文
+- 制作に使ったプロンプト全文をコードブロック（pre要素）で表示し、「プロンプトをコピー」ボタンを付ける
+- プロンプト全文の部分は、本文中にプレースホルダ文字列 %%PROMPT%% を置いておくこと（後から実文に差し替える）
+
+出力は index.html のコード全体を1つのコードブロックで返してください。
+</pre>
+ <button id="copy">プロンプトをコピー</button>
+</section>
+</main>
+
+<script>
+'use strict'
+
+const $=id=>document.getElementById(id)
+const screenCanvas=$('world')
+let ctx=screenCanvas.getContext('2d'), W,H,Y,bg
+
+const rnd=n=>Math.random()*n
+const pick=a=>a[Math.floor(rnd(a.length))]
+const ink='#211933', white='#fffadf', gold='#ffdc52'
+
+function rect(x,y,w,h,c){
+ ctx.fillStyle=c
+ ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))
+}
+
+function plus(x,y,r,c){
+ rect(x-r,y,2*r+1,1,c)
+ rect(x,y-r,1,2*r+1,c)
+}
+
+// ドット絵のカラーパレット
+const palette={
+ k:ink,w:white,g:gold,
+ s:'#a1b8dd',b:'#4564b2',
+ r:'#f34658',d:'#a42b51',
+ a:'#52e4ff',t:'#008db9',
+ v:'#9854eb',p:'#ff9ee1',
+ l:'#bbfa64',h:'#40be62',
+ o:'#ff932c',n:'#97502c'
+}
+
+// スプライト定義
+const art=[
+ // 騎士
+ '.....rrr/...rrrrdd/..ggg...d/.swwss/.wwwwss/.skkkks/.sakasb/.sssssbr/..gbgg.rr/.sbbbs.rr/.sbggb.rd/.bb.bb',
+ // 弓兵
+ '..hlll/...hllh/..hllllh/.hhlllhlh/hhhkkkahh/.hhakakk/.hhgghh/..hnnhh/.hlgglh/..bnnb/..b..b',
+ // 盾兵
+ '..rrr/.rddrr/...ggg/.wwwwss/wwwwwwss/sskkkksb/sbababbb/sssssssb/..gbbbbrr/.sbssb.rr/.sbggbs.r/.bb..bb',
+ // 魔導士
+ '....g/...vv/...vpv/..vvvvv/.vvvvvvp/vvvgggvvv/..kkkkk/..akakk/..sswws/.vpwwvv/.vgggvv/vvv.vvv',
+ // 聖騎士
+ '...gg/..gwwg/.ggwwgg/gggggggg/gkkkkkkg/gkakkakg/ggoggoog/.oggggo/googgoog/gggggggg/.oo..oo',
+ // 鉄びし
+ '...w..w/.w.w..w.w/.wswswsws/wwwswwwss/nnnnnnnnn',
+ // 火炎罠
+ '...r/...or/..roo.r/.rogoor/rooggoo/roggwgo/dogggod/.ddddd',
+ // 氷結罠
+ '...a/a..w..a/.atwta/..www/aawwwaa/..www/.atwta/a..w..a/...a',
+ // 治癒
+ '.rr..rr/rpprrrr/rprrrrr/rrrgrrr/.rgggr/..rgr/...d',
+ // 鼓舞
+ '...gg/..gggg/.ggwwgg/gggwwggg/...gg/...go/...o',
+ // 雷撃
+ '...w/..wa/..a..w/.watwa/aaatwaa/.ttat/..tt',
+ // 星降り
+ '...p/..ppp/.pwpvp/ppwvvvp/.pvvvp/..vvv/...v',
+ // スライム
+ '..aaaaa/.awwwaaa/awwaaaaaa/aaakakaaa/aaakakaaa/taaaaaaat/.ttttttt',
+ // スケルトン
+ '..wwww/.wwwwws/wwwwwwws/wkkwwkks/wkkswkks/.swkkws/..wwww/..s..s/.wwwwsw/s.ssss.s/..wwww/..s..w/.ss..ss',
+ // コウモリ
+ 'v.......v/vv..p..vv/vv.vvv.vv/vvvvrvvvv/.vkgkgkv/..vvwvv/..v...v',
+ // ゴブリン
+ '...lll/..lllhh/l.lllhh.l/hhlklklhh/.hlllllh/..hwwlh/..nrrn/.hnggnh/..nnnn/..h..h',
+ // オーガ
+ 'w......w/wwrrrrww/.rrrrrd/.rkgkgr/.rrrodr/..wrrw/.ddrrdd/rrrggdrr/rrdrrdrr/.dd..dd',
+ // 竜王
+ '......r....g..g/.....rr...go.go/....rdr..rrrrrr/...rddrr.rrrrrrr/..rdoddr.rrkggkr/...roddrrrrrrrdd/r...rddrrrrowwww/rr..rrrrrgoorr/.rrrrrrooggww/..ddrrrooog/....rrrroog/....dw..dww'
+].map(s=>s.replaceAll(' ','').split('/'))
+
+function sprite(id,x,y,z=1,flip=false){
+ let a=art[id]
+ let m=Math.max(...a.map(r=>r.length))
+
+ ctx.save()
+ ctx.translate(Math.round(x),Math.round(y))
+ ctx.scale(flip?-z:z,z)
+ ctx.translate(-Math.floor(m/2),-a.length)
+
+ function box(x,y,w,h,c){
+  rect(x-1,y-1,w+2,h+2,ink)
+  rect(x,y,w,h,c)
+ }
+
+ // 輪郭と本体を順番に描画
+ for(let edge of [1,0]){
+  a.forEach((r,j)=>{
+   for(let i=0;i<r.length;i++){
+    if(r[i]!='.'){
+     rect(
+      i-edge,j-edge,
+      1+2*edge,1+2*edge,
+      edge?ink:palette[r[i]]
+     )
+    }
+   }
+  })
+ }
+
+ if(id==0){
+  box(-3,3,1,7,white)
+  box(-4,9,3,1,gold)
+  box(4,8,4,3,'#3864df')
+  plus(5,9,1,gold)
+ }
+ if(id==1){
+  box(-2,4,1,6,'#ad632e')
+  rect(-1,4,1,6,white)
+ }
+ if(id==2){
+  box(-2,7,6,5,'#5370ca')
+  plus(1,9,2,gold)
+ }
+ if(id==3){
+  box(-2,5,1,7,'#c07436')
+  box(-3,3,3,3,'#58ebff')
+  rect(-3,3,2,1,white)
+ }
+ if(id==13){
+  box(8,4,1,6,white)
+  box(7,9,3,1,gold)
+ }
+
+ ctx.restore()
+}
+
+// 背景をオフスクリーンCanvasにキャッシュ
+function landscape(){
+ W=Math.max(
+  212,
+  Math.min(
+   480,
+   Math.round(213*screenCanvas.clientWidth/screenCanvas.clientHeight)
+  )
+ )
+
+ H=Math.round(W*screenCanvas.clientHeight/screenCanvas.clientWidth)
+ Y=Math.floor(H*.69)
+
+ screenCanvas.width=W
+ screenCanvas.height=H
+
+ bg=document.createElement('canvas')
+ bg.width=W
+ bg.height=H
+ ctx=bg.getContext('2d')
+
+ // 空
+ let sky=ctx.createLinearGradient(0,0,0,Y)
+ sky.addColorStop(0,'#4189ee')
+ sky.addColorStop(.65,'#79e4ff')
+ sky.addColorStop(1,'#fff1a4')
+ rect(0,0,W,H,sky)
+
+ // 雲
+ for(let i=0;i<18;i++){
+  let x=rnd(W+60)-50
+  let y=rnd(.52*H)+13
+
+  for(let j=0;j<6;j++){
+   let h=2+rnd(12)
+   rect(x+j*7,y-h,15,h+2,'#c2f6ff')
+   rect(x+j*7,y-h,14,h,white)
+  }
+ }
+
+ // 遠景の山
+ for(let j=0;j<3;j++){
+  for(let x=0;x<W;x++){
+   let p=Math.abs((x+43*j)%118-59)
+   let y=Y-52+12*j+p*.52+3*Math.sin(x*.18+j)+Math.sin(x*.7)
+
+   rect(x,y,1,Y-y+1,['#85bce3','#5d95d1','#367bb0'][j])
+
+   if(p<13&&!j){
+    rect(x,y,1,14-p+Math.sin(x)*2,'#e2fbff')
+   }
+  }
+ }
+
+ // 湖
+ rect(0,Y-16,W,16,'#54cfe6')
+
+ for(let i=0;i<80;i++){
+  rect(rnd(W),Y-rnd(15),rnd(13),1,'#b9fff3')
+ }
+
+ // 森
+ for(let j=0;j<2;j++){
+  for(let i=0;i<W;i+=5){
+   let h=4+rnd(12)+(Math.abs(i/W-.5)**3)*260
+
+   for(let n=0;n<h;n++){
+    rect(
+     i-n*.25,Y-h+n,1+n*.52,1,
+     n%7<2?'#46bc91':j?'#1c776e':'#239797'
+    )
+   }
+  }
+ }
+
+ // 草原と道
+ rect(0,Y,W,H-Y,'#8ed950')
+ rect(0,Y+6,W,H*.18,'#f4c675')
+
+ for(let i=0;i<W*2;i++){
+  let x=rnd(W),y=rnd(H*.18)
+
+  rect(x,Y+6+y,1+rnd(5),1,
+   pick(['#ffd98c','#e7ac67','#fbd385']))
+
+  rect(x,Y+rnd(6),3,2,'#b1ef50')
+  rect(x,Y+H*.18+rnd(10),3,4,'#92da49')
+ }
+
+ // 草花
+ for(let i=0;i<W;i++){
+  let x=rnd(W),y=H-rnd(H*.11)
+
+  rect(x,y,2,3,'#48a951')
+  rect(x+2,y-1,1,2,'#368d55')
+
+  if(i%5==0){
+   plus(x,y-2,1,pick([white,gold,'#ff7898']))
+  }
+ }
+
+ ctx=screenCanvas.getContext('2d')
+}
+
+new ResizeObserver(landscape).observe(screenCanvas)
+landscape()
+
+// タイトル用ビットマップフォント
+const letters={
+ M:'HVLLHHH',
+ I:'E44444E',
+ N:'HPLJHHH',
+ O:'EHHHHHE',
+ V:'HHHHHA4',
+ E:'VGGUGGV',
+ R:'UHHUKIH',
+ D:'UHHHHHU',
+ U:'HHHHHHE',
+ G:'EFGNHHE'
+}
+
+function logo(s,y,z){
+ let x=(W-(s.length*6-1)*z)/2
+
+ for(let e of [3,2,1,0]){
+  for(let i=0;i<s.length;i++){
+   for(let j=0;j<7;j++){
+    for(let k=0;k<5;k++){
+     if(parseInt(letters[s[i]][j],32)&16>>k){
+      rect(
+       x+(6*i+k)*z-e,
+       y+j*z-e+(e==3?0:e?z:0),
+       z+2*e,z+2*e,
+       e>=2?ink:e?'#ad3939':
+       j<3?white:j<5?gold:'#ff9a24'
+      )
+     }
+    }
+   }
+  }
+ }
+}
+
+function title(t){
+ let z=Math.min(6,Math.floor((W-10)/65),Math.floor(H*.025))
+ let y=Math.round(H*.30)
+ let b=Math.floor(Math.min(W/80,H/45))
+ let f=Y+H*.13
+
+ logo('MINI',y-9*z,z-1)
+ logo('OVERDUNGEON',y,z)
+
+ for(let side of [-1,1]){
+  for(let i=0;i<3;i++){
+   rect(
+    W/2+side*(13*z+i*z)-2*z,
+    y-(5+i)*z,
+    4*z,z-1,gold
+   )
+  }
+ }
+
+ let small=screenCanvas.clientWidth<=640
+
+ for(let [id,p,size] of [
+  [13,.11,b],
+  [12,.24,b],
+  [0,.76,b],
+  [3,.9,b]
+ ]){
+  let x=W*p,foot=small?Y+3:f
+
+  rect(x-size*5,foot,size*10,2,'#bf884f')
+  sprite(id,x,foot-1+Math.sin(t*4+id)*1.5,size)
+ }
+
+ for(let i=0;i<20;i++){
+  plus(
+   (i*79)%W,
+   H*.12+i*27%(H*.44),
+   Math.sin(t*3+i)>0?1:0,
+   white
+  )
+ }
+}
+
+// カード定義
+const names=[
+ '騎士','弓兵','盾兵','魔導士','聖騎士',
+ '鉄びし','火炎罠','氷結罠',
+ '治癒','鼓舞','雷撃','星降り'
+]
+
+const costs=[2,2,3,4,4,1,2,2,2,2,3,4]
+
+const effects=[
+ '近接攻撃','遠距離','前線防御','範囲攻撃','重装近接',
+ '単体に90','周囲に80','4秒停止',
+ '城と味方+40','6秒攻速倍','先頭に150','全敵に65'
+]
+
+// レリック定義
+const relics=[
+ '月の雫｜回復速度+35%',
+ '巨人の盾｜召喚HP+40%',
+ '星の杯｜開始時エネルギー+3',
+ '赤い牙｜味方の攻撃力+35%',
+ '魔法の羽｜魔法コスト−1',
+ '茨の冠｜罠の威力・時間+60%'
+]
+
+// HP、攻撃力、射程、移動速度、攻撃間隔
+const units={
+ 0:[100,18,36,64,.86],
+ 1:[46,13,260,48,.92],
+ 2:[260,9,36,40,1.3],
+ 3:[68,26,220,48,1.5],
+ 4:[185,30,45,58,.95],
+
+ 12:[54,10,34,36,1.2],
+ 13:[86,15,40,44,1],
+ 14:[44,9,32,90,.72],
+ 15:[72,13,175,46,1.25],
+ 16:[220,28,42,32,1.45],
+ 17:[1450,42,115,26,1.15]
+}
+
+// 各数字は敵の種類
+const waves=[
+ '001001',
+ '01021201',
+ '2103102311',
+ '140230241301',
+ '42314203142413',
+ '50021342143'
+]
+
+// Web Audioによる効果音
+let audio,sound=true
+
+function tone(f,d=.1,type='triangle'){
+ if(!sound||!audio)return
+
+ let o=audio.createOscillator()
+ let g=audio.createGain()
+ let t=audio.currentTime
+
+ o.type=type
+ o.frequency.value=f
+ o.frequency.exponentialRampToValueAtTime(f*1.5,t+d)
+
+ g.gain.value=.055
+ g.gain.exponentialRampToValueAtTime(.0001,t+d)
+
+ o.connect(g)
+ g.connect(audio.destination)
+ o.start()
+ o.stop(t+d)
+}
+
+$('sound').onclick=()=>{
+ $('sound').textContent=(sound=!sound)?'音 ON':'音 OFF'
+ tone(510)
+}
+
+// ゲーム状態
+let mode='title'
+let deck,hand,draw,used,owned
+let hp,energy,stage,clock,selected
+let mobs,traps,fx
+let spawn,wait,buff,shake,notice
+
+const has=i=>owned.includes(i)
+const cost=i=>costs[i]-(i>=8&&has(4)?1:0)
+
+// Fisher-Yatesシャッフル
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+  let j=Math.floor(rnd(i+1))
+  ;[a[i],a[j]]=[a[j],a[i]]
+ }
+ return a
+}
+
+// 山札が空なら捨て札を再利用
+function deal(){
+ if(!draw.length){
+  draw=shuffle(used)
+  used=[]
+ }
+ return draw.pop()
+}
+
+// 手札の描画
+function showHand(){
+ $('hand').replaceChildren()
+
+ hand.forEach(({id,up},i)=>{
+  let el=document.createElement('button')
+  el.className='card'
+
+  el.style.setProperty(
+   '--c',
+   id<5?'#66d9ff':id<8?'#ffad51':'#cf98ff'
+  )
+
+  let description=up
+   ?effects[id].replace(/\d+/,n=>n*1.5)
+   :effects[id]
+
+  el.innerHTML=
+   '<b>'+cost(id)+'</b>'+
+   '<canvas width="44" height="32"></canvas>'+
+   names[id]+(up?'＋':'')+
+   '<small>'+description+'</small>'
+
+  ctx=el.querySelector('canvas').getContext('2d')
+  sprite(id,22,28,2)
+  ctx=screenCanvas.getContext('2d')
+
+  el.onclick=()=>select(i)
+  $('hand').append(el)
+ })
+}
+
+// 新しいラン
+function begin(){
+ let AC=window.AudioContext||window.webkitAudioContext
+
+ if(AC&&!audio)audio=new AC()
+ audio?.resume()
+
+ deck=[0,0,1,1,2,3,5,7,8,11].map(id=>({
+  id,up:false
+ }))
+
+ stage=0
+ hp=300
+ owned=[]
+ clock=0
+
+ $('guide').hidden=true
+ $('start').hidden=true
+ $('tray').hidden=false
+ $('hud').hidden=false
+
+ next()
+}
+
+$('start').onclick=begin
+
+// ウェーブ開始
+function next(){
+ mobs=[]
+ traps=[]
+ fx=[]
+
+ spawn=wait=buff=shake=notice=0
+ energy=has(2)?10:7
+ selected=-1
+
+ draw=shuffle(deck.slice())
+ used=[]
+ hand=Array.from({length:4},deal)
+
+ showHand()
+ resume()
+ tone(490,.25)
+}
+
+function resume(){
+ mode='play'
+ $('modal').hidden=true
+ $('pause').hidden=false
+}
+
+// 共通ダイアログ
+function dialog(state,title,info,buttons){
+ mode=state
+ $('modal').hidden=false
+ $('pause').hidden=true
+
+ $('heading').textContent=title
+ $('note').textContent=info
+ $('choices').replaceChildren()
+
+ for(let [label,fn] of buttons){
+  let b=document.createElement('button')
+
+  if(buttons.length==1)b.className='gold'
+
+  b.innerHTML=label
+  b.onclick=fn
+  $('choices').append(b)
+ }
+}
+
+function pause(){
+ if(mode=='play'){
+  dialog(
+   'pause',
+   '一時停止',
+   '遺物　'+(owned.map(i=>relics[i]).join(' ／ ')||'なし'),
+   [['▶　再開',resume]]
+  )
+ }
+}
+
+$('pause').onclick=pause
+
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)pause()
+})
+
+// 勝利・敗北
+function finish(win){
+ tone(win?770:99,.6)
+
+ dialog(
+  'end',
+  win?'VICTORY！':'GAME OVER',
+  '到達ウェーブ '+
+  (stage==5?'6（竜王）':stage+1)+
+  '　'+
+  (win?'クリアタイム ':'戦闘時間 ')+
+  clock.toFixed(1)+' 秒',
+  [['リトライ',begin]]
+ )
+}
+
+// 3択報酬
+function reward(){
+ if(stage==5)return finish(true)
+
+ let available=names
+  .map((_,i)=>i)
+  .filter(i=>!deck.some(c=>c.id==i))
+
+ let id=pick(available)??pick(deck).id
+
+ let c=pick(deck.filter(c=>!c.up))
+
+ let r=pick(
+  relics.map((_,i)=>i).filter(i=>!has(i))
+ )
+
+ function choose(fn){
+  return ()=>{
+   fn()
+   stage++
+   next()
+  }
+ }
+
+ tone(680,.35)
+
+ dialog(
+  'reward',
+  'WAVE '+(stage+1)+' CLEAR',
+  '報酬を1つ選んで'+
+  (stage==4?'竜王戦':'次のウェーブ')+'へ',
+  [
+   [
+    'カード追加　'+names[id]+
+    '<small>コスト '+cost(id)+
+    ' ／ '+effects[id]+'</small>',
+    choose(()=>deck.push({id,up:false}))
+   ],
+   [
+    '強化　'+names[c.id]+
+    '＋<small>1枚の性能を1.5倍に</small>',
+    choose(()=>c.up=true)
+   ],
+   [
+    '遺物　'+relics[r].replace('｜','<small>')+'</small>',
+    choose(()=>owned.push(r))
+   ]
+  ]
+ )
+}
+
+function message(s){
+ $('hint').textContent=s
+ notice=1.2
+}
+
+// カード選択
+function select(i){
+ if(mode!='play')return
+
+ let id=hand[i].id
+ let cancel=selected==i
+
+ selected=-1
+ notice=0
+
+ if(cancel)return
+
+ if(energy<cost(id)){
+  return message('エネルギー不足')
+ }
+
+ selected=i
+
+ if(id>=8)play(0)
+ else tone(420)
+}
+
+// ゲーム内部の横座標をCanvas座標に変換
+const X=x=>Math.round(x*W/1000)
+
+// ダメージ表示
+function pop(u,s,color){
+ if(fx.length<150){
+  fx.push({
+   x:u.x,y:u.y-24,s,color,life:.75
+  })
+ }
+}
+
+// 破裂エフェクト
+function burst(u,color){
+ for(let i=0;i<10&&fx.length<150;i++){
+  fx.push({
+   x:u.x,
+   y:u.y-7,
+   v:rnd(180)-90,
+   w:rnd(70)-45,
+   color,
+   life:.4
+  })
+ }
+}
+
+// ユニット生成
+function add(id,x,y,p=1){
+ let [life,atk,range,speed,delay]=units[id]
+ let enemy=id>=12
+
+ life=Math.round(
+  life*p*(enemy?1:has(1)?1.4:1)
+ )
+
+ mobs.push({
+  x,y,id,enemy,
+  hp:life,
+  max:life,
+  atk:Math.round(atk*p*(!enemy&&has(3)?1.35:1)),
+  range,
+  speed,
+  delay,
+  cd:.25,
+  ice:0,
+  hit:0
+ })
+}
+
+// ダメージ処理
+function hit(u,n){
+ if(u.hp<=0)return
+
+ u.hp-=Math.round(n)
+ u.hit=.13
+
+ pop(u,Math.round(n),u.enemy?gold:'#ff9d9d')
+
+ if(u.hp<=0){
+  burst(u,u.enemy?'#ffd54d':'#6defff')
+  tone(160)
+ }
+}
+
+const foes=()=>mobs.filter(u=>u.enemy&&u.hp>0)
+
+// カード発動
+function play(x,y=0){
+ let i=selected
+ let c=hand[i]
+ let id=c.id
+ let p=c.up?1.5:1
+
+ let enemies=foes().sort((a,b)=>b.x-a.x)
+
+ if(id<5){
+  // 召喚
+  if(mobs.filter(u=>!u.enemy).length>=16){
+   return message('召喚上限 16体')
+  }
+
+  add(id,x,y,p)
+  burst({x,y},'#82faff')
+
+ }else if(id<8){
+  // 罠
+  if(traps.length>=12){
+   return message('設置上限 12個')
+  }
+
+  traps.push({
+   id,x,y,
+   p:p*(has(5)?1.6:1)
+  })
+
+ }else if(id==8){
+  // 治癒
+  hp=Math.min(300,hp+40*p)
+
+  for(let u of mobs){
+   if(!u.enemy&&u.hp>0){
+    u.hp=Math.min(u.max,u.hp+40*p)
+    pop(u,'+'+40*p,'#78ff9a')
+   }
+  }
+
+  burst({x:930,y:0},'#99ff85')
+
+ }else if(id==9){
+  // 鼓舞
+  buff+=6*p
+
+ }else{
+  // 雷撃・星降り
+  if(!enemies.length){
+   selected=-1
+   return message('敵がいません')
+  }
+
+  for(let u of id==10?enemies.slice(0,1):enemies){
+   hit(u,(id==10?150:65)*p)
+   burst(u,'#eca3ff')
+  }
+
+  shake=.18
+ }
+
+ energy-=cost(id)
+
+ used.push(c)
+ hand[i]=deal()
+
+ selected=-1
+ notice=0
+
+ tone(id>=8?630:310,.22)
+ showHand()
+}
+
+// 戦場タップ
+screenCanvas.onclick=e=>{
+ if(mode!='play'||selected<0)return
+
+ let b=screenCanvas.getBoundingClientRect()
+
+ let x=Math.max(
+  35,
+  Math.min(880,1000*(e.clientX-b.left)/b.width)
+ )
+
+ let y=Math.max(
+  9,
+  Math.min(29,(e.clientY-b.top)*H/b.height-Y)
+ )
+
+ play(x,y)
+}
+
+// 戦闘シミュレーション
+function step(dt){
+ clock+=dt
+ notice-=dt
+ buff-=dt
+ shake-=dt
+ wait-=dt
+
+ // エネルギー自然回復
+ energy=Math.min(
+  10,
+  energy+dt*(has(0)?1.35:1)*.89
+ )
+
+ let wave=waves[stage]
+
+ // 敵の出現
+ if(wait<=0&&spawn<wave.length&&mobs.length<42){
+  add(
+   12+Number(wave[spawn++]),
+   stage==5&&spawn==1?95:35,
+   9+rnd(20)
+  )
+
+  wait=stage==5?2.4:2.15-stage*.22
+ }
+
+ // 罠判定
+ for(let t of traps){
+  let u=foes().find(a=>Math.abs(t.x-a.x)<40)
+
+  if(!u)continue
+
+  for(let a of foes()){
+   if(a==u||(t.id!=5&&Math.abs(t.x-a.x)<125)){
+    if(t.id==7){
+     a.ice=4*t.p
+    }else{
+     hit(a,(t.id==5?90:80)*t.p)
+    }
+   }
+  }
+
+  burst(t,t.id==7?'#75fcff':gold)
+  t.gone=true
+  tone(230)
+ }
+
+ traps=traps.filter(t=>!t.gone)
+
+ // ユニットAI
+ for(let u of mobs){
+  u.ice-=dt
+  u.hit-=dt
+
+  if(u.hp<=0||u.ice>0)continue
+
+  u.cd-=dt*(!u.enemy&&buff>0?2:1)
+
+  let target=null
+  let d=u.enemy?925-u.x:Infinity
+
+  // 一番近い相手を探す
+  for(let a of mobs){
+   if(
+    a.enemy!=u.enemy&&
+    a.hp>0&&
+    Math.abs(a.x-u.x)<d
+   ){
+    d=Math.abs(a.x-u.x)
+    target=a
+   }
+  }
+
+  if(d>u.range){
+   // 射程外なら移動
+   if(target||u.enemy){
+    u.x+=Math.sign(
+     (target?target.x:925)-u.x
+    )*u.speed*dt
+   }
+
+  }else if(u.cd<=0){
+   // 攻撃
+   u.cd=u.delay
+
+   tone(u.enemy?108:210,.06)
+
+   let end=target||{x:925,y:8}
+
+   if(fx.length<150){
+    fx.push({
+     x:u.x,
+     y:u.y-9,
+     end,
+     color:u.enemy?'#ff805c':white,
+     life:.13
+    })
+   }
+
+   if(target){
+    hit(target,u.atk)
+
+    // 魔導士と竜王の範囲攻撃
+    if(u.id==3||u.id==17){
+     for(let a of mobs){
+      if(
+       a!=target&&
+       a.enemy!=u.enemy&&
+       Math.abs(a.x-target.x)<85
+      ){
+       hit(a,u.atk*.55)
+      }
+     }
+    }
+
+   }else{
+    // 拠点への攻撃
+    hp=Math.max(0,hp-u.atk)
+    shake=.16
+
+    pop(end,'−'+u.atk,'#ff6565')
+
+    if(!hp)return finish(false)
+   }
+  }
+ }
+
+ // 撃破済みユニットの削除
+ mobs=mobs.filter(u=>u.hp>0)
+
+ // エフェクト更新
+ for(let a of fx){
+  a.life-=dt
+
+  if(a.s){
+   a.y-=dt*26
+  }else if(!a.end){
+   a.x+=a.v*dt
+   a.y+=a.w*dt
+   a.w+=dt*110
+  }
+ }
+
+ fx=fx.filter(a=>a.life>0)
+
+ // ウェーブ終了
+ if(spawn==wave.length&&!foes().length){
+  reward()
+ }
+}
+
+// HUD更新
+function hud(){
+ let dragon=mobs.find(u=>u.id==17)
+
+ $('wave').textContent=
+  (stage==5
+   ?'竜王 '+(dragon?dragon.hp:0)
+   :'WAVE '+(stage+1)+'/5'
+  )+'　城 '+hp+'/300'
+
+ $('hp').value=hp
+ $('boss').hidden=!dragon
+
+ if(dragon){
+  $('boss').max=dragon.max
+  $('boss').value=dragon.hp
+ }
+
+ $('power').textContent='◆ '+energy.toFixed(1)+' / 10'
+ $('mana').value=energy
+
+ $('pile').textContent=
+  '山 '+draw.length+
+  '　捨 '+used.length+
+  '　遺物 '+owned.length
+
+ if(notice<=0){
+  $('hint').textContent=
+   selected>=0
+    ?names[hand[selected].id]+' ▶ 戦場をタップして配置'
+    :buff>0
+     ?'攻撃速度 ×2　'+Math.ceil(buff)+'秒'
+     :'カードを選択'
+ }
+
+ hand.forEach((c,i)=>{
+  let b=$('hand').children[i]
+
+  b.classList.toggle('dim',energy<cost(c.id))
+  b.classList.toggle('pick',selected==i)
+ })
+}
+
+// 戦場描画
+function battle(){
+ ctx.save()
+
+ if(
+  shake>0&&
+  !matchMedia('(prefers-reduced-motion: reduce)').matches
+ ){
+  ctx.translate(Math.round(rnd(4)-2),1)
+ }
+
+ // 拠点
+ let x=Math.min(W-16,X(940))
+ let y=Y+15
+
+ rect(x-12,y-33,24,34,ink)
+ rect(x-10,y-32,20,31,'#b1a4ce')
+ rect(x-8,y-30,13,29,white)
+ rect(x-4,y-12,8,12,ink)
+
+ // 旗
+ rect(x-1,y-52,2,20,ink)
+ rect(x+1,y-51,13,8,'#fa3556')
+
+ for(let i=-1;i<=1;i++){
+  rect(x+i*9-3,y-38,6,9,white)
+ }
+
+ // 配置可能範囲
+ if(selected>=0){
+  rect(X(35),Y+4,X(845),29,'#fff7a963')
+ }
+
+ // 罠
+ for(let t of traps){
+  sprite(t.id,X(t.x),Y+t.y,1)
+ }
+
+ // ユニット
+ for(let u of mobs){
+  let x=X(u.x)
+  let y=Y+u.y
+  let z=u.id==17?3:W>300?2:1.5
+
+  // 影
+  rect(x-5*z,y,10*z,2,'#87405166')
+
+  // 待機・移動モーション
+  sprite(
+   u.id,x,
+   y+(u.hit>0?-3:Math.sin(clock*5+u.x)*1.3),
+   z
+  )
+
+  // HPバー
+  y-=art[u.id].length*z+6
+
+  rect(x-8,y,16,3,ink)
+
+  rect(
+   x-7,y+1,14*u.hp/u.max,1,
+   u.ice>0?'cyan':u.enemy?'#ff6472':'#84ff58'
+  )
+ }
+
+ // ダメージ・攻撃・破裂エフェクト
+ for(let a of fx){
+  let x=X(a.x),y=Y+a.y
+
+  if(a.s){
+   ctx.font='bold 10px monospace'
+   ctx.textAlign='center'
+   ctx.lineWidth=2
+   ctx.strokeStyle=ink
+
+   ctx.strokeText(a.s,x,y)
+
+   ctx.fillStyle=a.color
+   ctx.fillText(a.s,x,y)
+
+  }else if(a.end){
+   ctx.beginPath()
+   ctx.moveTo(x,y)
+   ctx.lineTo(X(a.end.x),Y+a.end.y-8)
+   ctx.strokeStyle=a.color
+   ctx.lineWidth=2
+   ctx.stroke()
+
+  }else{
+   rect(x,y,2,2,a.color)
+  }
+ }
+
+ ctx.restore()
+ hud()
+}
+
+// メインループ
+let prev=0
+
+function frame(ms){
+ let dt=Math.min(.1,(ms-prev)/1000)
+ prev=ms
+
+ // 更新間隔を最大1/60秒に分割
+ if(mode=='play'){
+  while(dt>0&&mode=='play'){
+   step(Math.min(dt,1/60))
+   dt-=1/60
+  }
+ }
+
+ ctx.drawImage(bg,0,0)
+
+ if(mode=='title'){
+  title(ms/1000)
+ }else{
+  battle()
+ }
+
+ requestAnimationFrame(frame)
+}
+
+requestAnimationFrame(frame)
+
+// プロンプトコピー
+$('copy').onclick=async()=>{
+ let s=$('prompt').textContent
+ let ok=true
+
+ try{
+  await navigator.clipboard.writeText(s)
+ }catch{
+  // ローカルファイルやClipboard API非対応環境
+  let a=document.createElement('textarea')
+
+  a.value=s
+  document.body.append(a)
+  a.select()
+
+  try{
+   ok=document.execCommand('copy')
+  }catch{
+   ok=false
+  }
+
+  a.remove()
+ }
+
+ $('copy').textContent=ok
+  ?'コピーしました'
+  :'本文を選択してコピーしてください'
+
+ setTimeout(()=>{
+  $('copy').textContent='プロンプトをコピー'
+ },1800)
+}
+</script>
+</html>
