@@ -2,107 +2,111 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MINI OVERDUNGEON</title>
+<title>MINI OVERDUNGEON | 星渡りの砦</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101429;color:#fff5dc;font:16px system-ui,sans-serif}
-main{max-width:1080px;margin:3vh auto;padding:0 12px}
-#game{position:relative;overflow:hidden;touch-action:none;user-select:none;background:#202342;border:4px solid #434970;border-radius:12px;box-shadow:0 7px #080c21;text-align:center;font-weight:bold}
-#field{position:relative}
-canvas{display:block;width:100%;image-rendering:pixelated}
-#world{height:clamp(300px,min(48vw,62svh),535px)}
-button{font:inherit;color:inherit;cursor:pointer;border:2px solid #61688e;border-radius:8px;background:#303759;padding:8px 14px;box-shadow:0 3px #0e1028}
-button:active{translate:0 2px}
-button:hover{filter:brightness(1.12)}
-#sound,#pause{position:absolute;top:9px;right:9px;padding:5px 10px;height:36px;font-size:13px}
-#pause{right:83px}
-.gold{background:linear-gradient(#fff293 6%,#ffcf45 12%,#ffad24 90%);color:#442141;border:3px solid #37203d;box-shadow:0 4px #c15929,0 7px #301939,inset 0 0 0 2px #ffeb83;font-size:clamp(16px,2.2vw,24px);font-weight:900;padding:10px 2em}
-#start{position:absolute;top:76%;left:50%;transform:translate(-50%,-50%);white-space:nowrap}
-#guide{display:grid;gap:6px;justify-content:center;text-align:left;padding:17px 0 21px;font-size:clamp(13px,1.6vw,17px)}
-i{color:#ffda66;font-style:normal;margin-right:12px}
-#hud{position:absolute;top:9px;left:2%;text-align:left;font-size:14px;text-shadow:1px 1px #101429;background:#171a38ea;border-radius:7px;padding:6px 10px;width:min(60%,350px,100% - 134px)}
-meter,progress{display:block;width:100%;height:10px;border:none;background:#11162c;accent-color:#50efff;margin:4px 0}
-progress::-webkit-progress-bar{background:#10152f}
-progress::-webkit-progress-value{background:var(--bar,#5ce8ff)}
-#hp{--bar:#ff6574}
-#boss{--bar:#ef82ff}
-#tray{padding:10px 3% 16px;font-size:14px}
-#stats{display:flex;align-items:center;gap:10px;white-space:nowrap}
-#stats progress{flex:1;min-width:20px}
-#hint{color:#ffdf85;height:29px;padding-top:3px}
-#hand,#choices{display:flex;justify-content:center;gap:1.4%}
-.card{width:22%;max-width:166px;position:relative;line-height:1.4;border:3px solid var(--c);box-shadow:inset 0 0 0 2px #151932,0 4px #10142b;background:linear-gradient(#3b446b,#222642);padding:5px 1px 8px}
-.card canvas{width:80%;max-height:82px;object-fit:contain;margin:auto}
-.card b{position:absolute;left:3px;top:3px;border-radius:50%;background:#1758ad;border:2px solid #86faff;width:25px;color:white}
-small{display:block;font-size:.85em;color:#c9d1f3}
-.dim{filter:saturate(.4);opacity:.62}
-.pick{outline:3px solid #ffe465;transform:translateY(-5px)}
-#modal{position:absolute;inset:0;background:#11132bdc;display:grid;align-content:center;justify-items:center;gap:20px;padding:10px}
-h1{font-size:clamp(21px,4vw,38px);margin:0;color:#ffda66}
-#choices{width:100%;gap:10px;flex-wrap:wrap}
-#choices button:not(.gold){padding:20px;width:min(30%,240px);border-color:#dfbd74}
-#choices small{margin-top:8px}
-#note{line-height:1.8}
-section{margin:36px 0 60px;color:#c4cbe4;font-size:14px}
-h2{color:white;font-size:18px}
-pre{padding:16px;background:#080d21;white-space:pre-wrap;overflow-wrap:anywhere}
+body{margin:0;color:#fff6de;background:#100f26;font:bold 15px system-ui,sans-serif}
+main{max-width:1000px;margin:auto}
+#game{position:relative;isolation:isolate;height:clamp(540px,100svh,900px);display:flex;flex-direction:column;touch-action:none;user-select:none;background:#211d41;overflow:hidden}
+canvas{display:block}
+#field{width:100%;flex:1;height:0;min-height:0;cursor:crosshair}
+header,footer{padding:7px 2%;background:#201e40;box-shadow:0 0 20px #11142b;z-index:1}
+header,.row,nav,#belt,#hand,#options{display:flex;align-items:center;justify-content:center;gap:6px}
+header,.row{justify-content:space-between}
+#status{color:#ffda71}
+#preview{display:flex;align-items:center;height:25px;font-size:12px;color:#ade7ff}
+button{cursor:pointer;background:#38365c;border:1px solid #747aa8;border-radius:9px;color:inherit;font:inherit;padding:10px;box-shadow:0 3px #101123}
+button:hover{filter:brightness(1.16)}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.48;cursor:default}
+.active,.cta{background:linear-gradient(#ffed91,#ffae43);border:2px solid #fff1b0;color:#44213e}
+.cta{padding:12px 32px;font-size:18px;box-shadow:0 4px #b95b44,0 7px #1a1428}
+#mana{display:flex;align-items:center;color:#86edff}
+i{width:clamp(10px,2vw,20px);height:22px;clip-path:polygon(50% 0,100% 40%,50% 100%,0 40%);background:#504967}
+i.on{background:linear-gradient(115deg,#fff 25%,#61faff 30% 53%,#477bea 54%)}
+#belt button{padding:8px;color:var(--t)}
+#hint{text-align:center;color:#ffdb81;font-size:13px;min-height:27px;padding:4px 0}
+#hand{align-items:stretch}
+.card{padding:5px 1px 9px;width:24%;max-width:176px;position:relative;background:linear-gradient(150deg,var(--t),#3f4377 48%,#211e42 72%);border:2px solid var(--t);line-height:1.45}
+.card canvas{width:100%;height:clamp(54px,10svh,92px);object-fit:contain}
+.card b{position:absolute;left:3px;top:3px;width:24px;border-radius:50%;background:#3649a2;border:2px solid #aafaff}
+.pick{outline:3px solid #ffe96b;translate:0 -5px}
+small{display:block;font-size:.82em;color:#d3e0ff}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:12px;gap:16px;background:#141531d9;z-index:2}
+h1{font-size:clamp(24px,4vw,38px);color:#ffdf89;margin:0}
+#menu.home{background:linear-gradient(#140d380a 36%,#170f3600 54%,#0f1036db 78%);justify-content:space-between;padding:6svh 0 6svh}
+.home h1{font:1000 clamp(27px,10vw,min(80px,8svh))/1.05 system-ui;letter-spacing:-.05em;color:#ffdf61;-webkit-text-stroke:1px #532245;text-shadow:0 4px #b44e51,0 7px #2b173b;transform:skew(-6deg)}
+.home h1 span{display:block;font-size:.57em;letter-spacing:.32em;color:white}
+.home #note{margin-top:auto;font-size:clamp(12px,2vw,16px);text-shadow:0 2px 4px #111}
+#note{white-space:pre-line;line-height:1.9}
+#options{flex-wrap:wrap;width:100%;max-width:710px;gap:12px;overflow:auto;padding:6px 0 10px;touch-action:pan-y}
+#options button:not(.cta){min-width:28%;border-color:#b8a4eb}
+#options small{margin-top:5px}
+#menu.route{padding:12px 3%;background:#161635bc}
+.route #options{position:relative;height:min(64%,540px);overflow:hidden}
+.route #options button{position:absolute;translate:-50% -50%;min-width:0!important;width:29%;font-size:clamp(12px,2vw,16px);padding:10px 0}
+.route #options button:disabled{opacity:1;background:#282847;color:#8889b3}
+.route #options button.done{color:#77ffda;border-color:#48dab4}
+#links{position:absolute;inset:0;width:100%;height:100%}
+section{padding:20px;font-weight:400;color:#dad9ef}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#07081a;padding:15px}
 [hidden]{display:none!important}
-@media(max-width:640px){
- main{margin:0;padding:0}
- #game{border:0;border-radius:0}
- #world{height:clamp(292px,58svh,510px)}
- #tray{padding:10px 5px 16px;font-size:12px}
- .card{width:24%;font-size:clamp(11px,3.4vw,15px)}
- .card canvas{margin-top:12px}
- .card b{width:21px}
- #hud{font-size:12px}
- #start{top:84%;padding:9px 1.4em}
- #choices button:not(.gold){width:92%;padding:12px}
- section{padding:0 16px}
+@media(max-width:600px){
+ header,footer{padding:6px}
+ body{font-size:13px}
+ nav button{padding:9px 7px}
+ #belt{gap:3px}
+ #belt button{padding:9px 5px;font-size:12px}
+ #hand{gap:5px}
+ .card{font-size:clamp(11px,3.3vw,14px)}
+ .card b{width:20px;font-size:12px}
+ #hint{font-size:11px}
+ #options button.reward{width:94%}
+ #preview{font-size:11px}
+ #preview canvas{max-width:15px;object-fit:contain}
+ #menu.home{padding:8vh 0 5vh}
 }
 </style>
 
 <main>
 <div id="game">
- <div id="field">
-  <canvas id="world" aria-label="戦場"></canvas>
-  <div id="hud" hidden>
-   <span id="wave"></span>
-   <progress id="hp" max="300"></progress>
-   <progress id="boss" hidden></progress>
+ <header hidden>
+  <div>
+   <div id="status"></div>
+   <div id="preview"></div>
   </div>
-  <button id="start" class="gold">▶　冒険スタート</button>
-  <button id="pause" hidden>Ⅱ</button>
-  <button id="sound">音 ON</button>
- </div>
+  <nav>
+   <button id="stop">Ⅱ</button>
+   <button id="one">×1</button>
+   <button id="two">×2</button>
+   <button id="sound">音入</button>
+  </nav>
+ </header>
 
- <div id="guide">
-  <div><i>01</i>時間でたまるエネルギーでカードを使おう</div>
-  <div><i>02</i>召喚・罠は戦場をタップ、魔法は即発動</div>
-  <div><i>03</i>右の城を守り、全5ウェーブと竜王に挑もう</div>
- </div>
+ <canvas id="field"></canvas>
 
- <div id="tray" hidden>
-  <div id="stats">
-   <span id="power"></span>
-   <progress id="mana" max="10"></progress>
-   <span id="pile"></span>
+ <footer hidden>
+  <div class="row">
+   <div id="mana"></div>
+   <div id="belt"></div>
   </div>
   <div id="hint"></div>
   <div id="hand"></div>
- </div>
+ </footer>
 
- <div id="modal" hidden>
-  <h1 id="heading"></h1>
+ <div id="menu">
+  <h1></h1>
   <div id="note"></div>
-  <div id="choices"></div>
+  <div id="options"></div>
  </div>
 </div>
 
 <section>
  <h2>このゲームについて</h2>
  <p>このゲームは GPT-6.3-Astra にプロンプトで作らせた実験作です。</p>
- <pre id="prompt">あなたはゲーム開発者です。単一の index.html ファイルだけで動く、リアルタイムカードバトル型のローグライトゲームを、Canvas 2D（JavaScript）で作ってください。外部アセット（画像・音源ファイル）は使わず、キャラクターはCanvasの図形描画、音はWeb Audioのオシレータで合成すること。
+
+ <h3>初版プロンプト</h3>
+ <pre>あなたはゲーム開発者です。単一の index.html ファイルだけで動く、リアルタイムカードバトル型のローグライトゲームを、Canvas 2D（JavaScript）で作ってください。外部アセット（画像・音源ファイル）は使わず、キャラクターはCanvasの図形描画、音はWeb Audioのオシレータで合成すること。
 
 
 - リアルタイム進行のカードバトル。敵は画面左からウェーブで押し寄せ、右端の自陣（拠点）へ進む。自陣HPが0になると敗北
@@ -142,1155 +146,2012 @@ pre{padding:16px;background:#080d21;white-space:pre-wrap;overflow-wrap:anywhere}
 
 出力は index.html のコード全体を1つのコードブロックで返してください。
 </pre>
- <button id="copy">プロンプトをコピー</button>
+ <button>プロンプトをコピー</button>
+
+ <h3>改修プロンプト</h3>
+ <pre>さきほど作ってもらった index.html（MINI OVERDUNGEON）の改修依頼です。ゲーム性とUI/UXを、本家「オーバーダンジョン」（ポケットペアのリアルタイムカードバトル・ローグライク）に可能な限り強く寄せてください。ゲームシステム・画面構成・UI配置・テンポは本家に限界まで近づける方針です。単一HTMLファイル・外部アセットなし・素のJavaScript＋Canvasという制約は維持し、改修後の index.html 全文を1つのコードブロックで返してください。なお線引きとして、ドット絵・ロゴ・固有キャラクターの見た目、カード名や説明文の原文といった「表現そのもの」のコピーはしないでください。寄せるのはシステムと構成で、絵と文章は自作の範囲に留めてください。
+
+
+【戦場レイアウトの変更（最重要）】
+初版は左から右へ敵が進む横スクロール構成でしたが、これは本家と違います。本家の戦場は奥行きのある縦構図です。戦場レイアウトを次に変更してください：
+- 敵は画面の奥（上部）から出現し、手前（下部）の自陣へ向かって進む
+- 疑似3Dのスケーリング：奥のユニットは小さく、手前に来るほど大きく描く
+- 描画順はY座標ソート（手前のものが前面に来る）で立体感を出す
+- 味方ユニットの配置・召喚もこの縦構図の戦場に合わせて行う。自陣は画面下部に置く
+
+
+1. 分岐マップ：ラン開始時とステージクリア後にマップ画面を表示し、ノードを選んで進む。ノードの種類は通常戦闘／エリート戦闘／ショップ／休憩／ランダムイベント／ボス。1ランは数ステージ進んだ先のボスで終わる構成にし、「自分でルートを選ぶ」体験を入れること
+2. ユニットの合体・巨大化（本家の核）：召喚カードを戦場の既存ユニットに向けて使うと、そのユニットと合体してレベルが上がり、見た目が段階的に大きくなって攻撃力・HPが伸びる。同種ユニットへの重ねがけを基本とし、合体時のエフェクトと音も付けること
+3. 一時停止／倍速：右上に一時停止・&#215;1・&#215;2の速度切替ボタンを置く（本家と同じく、止めて考えてからカードを切れるように）
+4. ポーション：いつでも使える使い切りのポーションを2〜3種（全体ダメージボム／拠点回復／エネルギー回復）。手札とは別枠で画面下部に並べ、戦闘報酬で補充される
+5. ゴールドとショップ：敵を倒すとゴールドが入る。ショップノードではカード購入とカード削除（デッキ圧縮）ができる。休憩ノードでは「HP回復」か「カード1枚を強化」の2択
+6. UI/UXを本家寄りに：
+- 手札は画面下に大きめのカードが並ぶ形（絵の面・コスト・名前・短い説明文が読める）
+- エネルギー（マナ）はクリスタル風のゲージで表示
+- 左上にHPとゴールド、次のウェーブの敵予告アイコンを表示
+- カード選択中は配置できる場所が分かるハイライト
+7. カードのラインナップを本家の型に寄せる：安くて量産できる小動物ユニット、倒されると（または時間で）爆発する召喚ユニット、合体・巨大化が映える主力ユニット、カタパルトのように味方ユニットを敵陣へ放り投げるカード、足止め・ダメージの罠、範囲魔法など、本家を遊んだ人が「あの感じだ」と分かる構成にすること（カード名・説明文・見た目は自作で）
+8. カオス感：味方ユニットの同時上限を40体程度まで上げて、大量召喚で画面が埋まる気持ちよさを作る。ダメージ数字のポップと撃破エフェクトは維持・強化する
+9. テンポを本家の手触りに寄せる：マナ（エネルギー）の回復速度は「少し待てば次が切れる」忙しさにし、ウェーブ中は手が止まらない密度にする。合体は少ない手数で目に見えて強く・大きくなる気持ちよさを優先する
+
+
+- リアルタイム進行、時間で回復するエネルギー、手札・山札・捨て札の仕組み
+- レリック（遺物）と、戦闘後の3択報酬
+- タイトル画面、クリア／敗北表示とリトライ
+- 「このゲームについて」セクション。ただしプロンプト表示は2ブロックに分け、1つ目に初版プロンプト（プレースホルダ %%PROMPT%%）、2つ目にこの改修プロンプト（プレースホルダ %%PROMPT2%%）を置くこと。各ブロックにコピーボタンを付ける
+
+【レイアウトの訂正（2026-12-12 ユーザー指摘で追記）】
+戦場は横スクロール（左から右）ではなく、本家と同じ奥行きのある縦構図にすること。敵は画面の奥（上部）から出現して手前（下部）の自陣へ進む。疑似3Dとして、奥のオブジェクトは小さく・手前は大きく描くスケーリングと、Y座標による描画ソートで立体感を出すこと。
+
+出力は改修後の index.html 全文を1つのコードブロックで返してください。
+</pre>
+ <button>プロンプトをコピー</button>
 </section>
 </main>
 
 <script>
 'use strict'
 
-const $=id=>document.getElementById(id)
-const screenCanvas=$('world')
-let ctx=screenCanvas.getContext('2d'), W,H,Y,bg
+// ==================================================
+// 基本設定
+// ==================================================
+
+const $=s=>document.querySelector(s)
+const field=$('#field')
+const menu=$('#menu')
+const opts=$('#options')
 
 const rnd=n=>Math.random()*n
 const pick=a=>a[Math.floor(rnd(a.length))]
-const ink='#211933', white='#fffadf', gold='#ffdc52'
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
 
-function rect(x,y,w,h,c){
- ctx.fillStyle=c
- ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))
+const ink='#211733'
+const gold='#ffdd62'
+const mint='#7affda'
+
+let c=field.getContext('2d')
+let W,H,sky
+
+function box(x,y,w,h,col){
+ c.fillStyle=col
+ c.fillRect(x,y,w,h)
 }
 
-function plus(x,y,r,c){
- rect(x-r,y,2*r+1,1,c)
- rect(x,y-r,1,2*r+1,c)
+function oval(x,y,w,h,col){
+ c.beginPath()
+ c.ellipse(x,y,w,h,0,0,7)
+ c.fillStyle=col
+ c.fill()
 }
 
-// ドット絵のカラーパレット
-const palette={
- k:ink,w:white,g:gold,
- s:'#a1b8dd',b:'#4564b2',
- r:'#f34658',d:'#a42b51',
- a:'#52e4ff',t:'#008db9',
- v:'#9854eb',p:'#ff9ee1',
- l:'#bbfa64',h:'#40be62',
- o:'#ff932c',n:'#97502c'
+function poly(points,col){
+ c.beginPath()
+ for(let p of points)c.lineTo(...p)
+ c.closePath()
+ c.fillStyle=col
+ c.fill()
 }
 
-// スプライト定義
-const art=[
- // 騎士
- '.....rrr/...rrrrdd/..ggg...d/.swwss/.wwwwss/.skkkks/.sakasb/.sssssbr/..gbgg.rr/.sbbbs.rr/.sbggb.rd/.bb.bb',
- // 弓兵
- '..hlll/...hllh/..hllllh/.hhlllhlh/hhhkkkahh/.hhakakk/.hhgghh/..hnnhh/.hlgglh/..bnnb/..b..b',
- // 盾兵
- '..rrr/.rddrr/...ggg/.wwwwss/wwwwwwss/sskkkksb/sbababbb/sssssssb/..gbbbbrr/.sbssb.rr/.sbggbs.r/.bb..bb',
- // 魔導士
+function line(a,b,col,w=2){
+ c.beginPath()
+ c.moveTo(...a)
+ c.lineTo(...b)
+ c.strokeStyle=col
+ c.lineWidth=w
+ c.stroke()
+}
+
+function label(s,x,y,col,n=13){
+ c.font='900 '+n+'px system-ui'
+ c.textAlign='center'
+ c.lineWidth=3
+ c.strokeStyle=ink
+ c.strokeText(s,x,y)
+ c.fillStyle=col
+ c.fillText(s,x,y)
+}
+
+// ==================================================
+// ドット絵生成
+// 0〜5 召喚、6〜7 罠、8〜11 戦術、12〜17 敵
+// ==================================================
+
+const colors={
+ k:ink,
+ w:'#fffae6',
+ g:gold,
+ s:'#a8bada',
+ b:'#4564b2',
+ r:'#fa485f',
+ d:'#a42b51',
+ a:'#52e4ff',
+ t:'#008db9',
+ v:'#9854eb',
+ p:'#ff9ee1',
+ l:'#bbfa64',
+ h:'#40be62',
+ o:'#ff932c',
+ n:'#97502c'
+}
+
+const icons=[
+ // 雪うさ隊
+ '.ww..ww/.wp..pw/.ww..ww/wwwwwww/wkwkwkw/wwpwwpw/.wwwww/.rrgrr/.ww.ww',
+
+ // 火種ボム
+ '.....g/....or/...n/..ggg/.bbbbb/bwwbbbk/bbrkrbk/kbbbbbk/.kkbkk/.o..o',
+
+ // 蒼騎士
+ '.....rrr/...rrrrdd/..ggg...d/.swwss/w.wwwwss/w.skkkks/w.sakasb/w.sssssbr/ggggbgg.rr/.nsbbbs.rr/..sbggb.rd/..bb.bb',
+
+ // 星読み
  '....g/...vv/...vpv/..vvvvv/.vvvvvvp/vvvgggvvv/..kkkkk/..akakk/..sswws/.vpwwvv/.vgggvv/vvv.vvv',
- // 聖騎士
- '...gg/..gwwg/.ggwwgg/gggggggg/gkkkkkkg/gkakkakg/ggoggoog/.oggggo/googgoog/gggggggg/.oo..oo',
- // 鉄びし
- '...w..w/.w.w..w.w/.wswswsws/wwwswwwss/nnnnnnnnn',
- // 火炎罠
+
+ // 森の弓手
+ '..hlll/...hllh/..hllllh/.hhlllhlh/hhhkkkahh/.hhakakk/.hhgghh/..hnnhh/.hlgglh/..bnnb/..b..b',
+
+ // 門守り
+ '..rrr/.rddrr/...ggg/.wwwwss/wwwwwwss/sskkkksb/sbababbb/sssssssb/ggggg.brr/gbwbg.brr/ggwgg.bs/.ggg..bb',
+
+ // 紅蓮地雷
  '...r/...or/..roo.r/.rogoor/rooggoo/roggwgo/dogggod/.ddddd',
- // 氷結罠
+
+ // 霜の紋
  '...a/a..w..a/.atwta/..www/aawwwaa/..www/.atwta/a..w..a/...a',
- // 治癒
- '.rr..rr/rpprrrr/rprrrrr/rrrgrrr/.rgggr/..rgr/...d',
- // 鼓舞
+
+ // 跳躍砲
+ 'rrr/ggg....w/.nn....ww/..nn..www/...nn..w/..nnnn/.ngnngn/.nk..kn',
+
+ // 流星雨
+ '......w/....gw/..ogg.w/.roggg/roowgo/rogggo/.rrro',
+
+ // 星の雫
+ '.rr..rr/rpprrrr/rprgrrr/rrgggrr/.rrgrr/..rrr/...r',
+
+ // 進軍歌
  '...gg/..gggg/.ggwwgg/gggwwggg/...gg/...go/...o',
- // 雷撃
- '...w/..wa/..a..w/.watwa/aaatwaa/.ttat/..tt',
- // 星降り
- '...p/..ppp/.pwpvp/ppwvvvp/.pvvvp/..vvv/...v',
+
  // スライム
  '..aaaaa/.awwwaaa/awwaaaaaa/aaakakaaa/aaakakaaa/taaaaaaat/.ttttttt',
+
  // スケルトン
  '..wwww/.wwwwws/wwwwwwws/wkkwwkks/wkkswkks/.swkkws/..wwww/..s..s/.wwwwsw/s.ssss.s/..wwww/..s..w/.ss..ss',
+
  // コウモリ
  'v.......v/vv..p..vv/vv.vvv.vv/vvvvrvvvv/.vkgkgkv/..vvwvv/..v...v',
+
  // ゴブリン
  '...lll/..lllhh/l.lllhh.l/hhlklklhh/.hlllllh/..hwwlh/..nrrn/.hnggnh/..nnnn/..h..h',
+
  // オーガ
  'w......w/wwrrrrww/.rrrrrd/.rkgkgr/.rrrodr/..wrrw/.ddrrdd/rrrggdrr/rrdrrdrr/.dd..dd',
+
  // 竜王
  '......r....g..g/.....rr...go.go/....rdr..rrrrrr/...rddrr.rrrrrrr/..rdoddr.rrkggkr/...roddrrrrrrrdd/r...rddrrrrowwww/rr..rrrrrgoorr/.rrrrrrooggww/..ddrrrooog/....rrrroog/....dw..dww'
-].map(s=>s.replaceAll(' ','').split('/'))
+].map(s=>{
+ let rows=s.split('/')
+ let a=document.createElement('canvas')
+ let g=a.getContext('2d')
 
-function sprite(id,x,y,z=1,flip=false){
- let a=art[id]
- let m=Math.max(...a.map(r=>r.length))
+ a.width=2+Math.max(...rows.map(r=>r.length))
+ a.height=rows.length+2
 
- ctx.save()
- ctx.translate(Math.round(x),Math.round(y))
- ctx.scale(flip?-z:z,z)
- ctx.translate(-Math.floor(m/2),-a.length)
-
- function box(x,y,w,h,c){
-  rect(x-1,y-1,w+2,h+2,ink)
-  rect(x,y,w,h,c)
- }
-
- // 輪郭と本体を順番に描画
- for(let edge of [1,0]){
-  a.forEach((r,j)=>{
-   for(let i=0;i<r.length;i++){
-    if(r[i]!='.'){
-     rect(
-      i-edge,j-edge,
-      1+2*edge,1+2*edge,
-      edge?ink:palette[r[i]]
-     )
+ // 輪郭と本体を描き、キャッシュする
+ for(let e of [1,0]){
+  rows.forEach((r,y)=>{
+   ;[...r].forEach((ch,x)=>{
+    if(ch!='.'){
+     g.fillStyle=e?ink:colors[ch]
+     g.fillRect(x+1-e,y+1-e,1+2*e,1+2*e)
     }
-   }
+   })
   })
  }
 
- if(id==0){
-  box(-3,3,1,7,white)
-  box(-4,9,3,1,gold)
-  box(4,8,4,3,'#3864df')
-  plus(5,9,1,gold)
- }
- if(id==1){
-  box(-2,4,1,6,'#ad632e')
-  rect(-1,4,1,6,white)
- }
- if(id==2){
-  box(-2,7,6,5,'#5370ca')
-  plus(1,9,2,gold)
- }
- if(id==3){
-  box(-2,5,1,7,'#c07436')
-  box(-3,3,3,3,'#58ebff')
-  rect(-3,3,2,1,white)
- }
- if(id==13){
-  box(8,4,1,6,white)
-  box(7,9,3,1,gold)
- }
+ return a
+})
 
- ctx.restore()
-}
+function icon(id,size){
+ let a=document.createElement('canvas')
+ a.width=a.height=size
 
-// 背景をオフスクリーンCanvasにキャッシュ
-function landscape(){
- W=Math.max(
-  212,
-  Math.min(
-   480,
-   Math.round(213*screenCanvas.clientWidth/screenCanvas.clientHeight)
-  )
+ let g=a.getContext('2d')
+ let p=icons[id]
+ let z=(size-2)/Math.max(p.width,p.height)
+
+ g.imageSmoothingEnabled=false
+
+ g.drawImage(
+  p,
+  (size-p.width*z)/2,
+  (size-p.height*z)/2,
+  p.width*z,
+  p.height*z
  )
 
- H=Math.round(W*screenCanvas.clientHeight/screenCanvas.clientWidth)
- Y=Math.floor(H*.69)
+ return a
+}
 
- screenCanvas.width=W
- screenCanvas.height=H
+// ==================================================
+// 疑似3D戦場
+// 奥行き座標 0〜600、横座標 −300〜300
+// ==================================================
 
- bg=document.createElement('canvas')
- bg.width=W
- bg.height=H
- ctx=bg.getContext('2d')
+const scale=y=>.53+.47*y/600
 
- // 空
- let sky=ctx.createLinearGradient(0,0,0,Y)
- sky.addColorStop(0,'#4189ee')
- sky.addColorStop(.65,'#79e4ff')
- sky.addColorStop(1,'#fff1a4')
- rect(0,0,W,H,sky)
+const project=(x,y)=>[
+ W/2+x*W*.00156*scale(y),
+ H*(.09+.85*y/600)
+]
+
+// 背景をオフスクリーンCanvasにキャッシュする
+function resize(){
+ W=field.clientWidth
+ H=field.clientHeight
+
+ let d=Math.min(2,devicePixelRatio)
+
+ field.width=W*d
+ field.height=H*d
+
+ c.scale(d,d)
+ c.imageSmoothingEnabled=false
+
+ // 夜明けの空
+ let g=c.createLinearGradient(0,0,0,H)
+
+ g.addColorStop(0,'#211847')
+ g.addColorStop(.5,'#7951b0')
+ g.addColorStop(1,'#ff9992')
+
+ box(0,0,W,H,g)
+
+ // 星空
+ for(let i=0;i<170;i++){
+  box(rnd(W),rnd(H),2,2,'#fff5ce99')
+ }
 
  // 雲
- for(let i=0;i<18;i++){
-  let x=rnd(W+60)-50
-  let y=rnd(.52*H)+13
+ for(let i=0;i<65;i++){
+  oval(
+   rnd(W),
+   H*(.42+rnd(.65)),
+   25+rnd(90),
+   12+rnd(30),
+   '#ffe1ee24'
+  )
+ }
 
-  for(let j=0;j<6;j++){
-   let h=2+rnd(12)
-   rect(x+j*7,y-h,15,h+2,'#c2f6ff')
-   rect(x+j*7,y-h,14,h,white)
+ if(mode!='home'){
+  // 左右の境界
+  for(let x of [-300,300]){
+   line(project(x,0),project(x,600),'#402851',17)
+   line(project(x,0),project(x,600),gold,7)
   }
- }
 
- // 遠景の山
- for(let j=0;j<3;j++){
-  for(let x=0;x<W;x++){
-   let p=Math.abs((x+43*j)%118-59)
-   let y=Y-52+12*j+p*.52+3*Math.sin(x*.18+j)+Math.sin(x*.7)
+  // 遠近感のある石畳
+  for(let y=0;y<600;y+=60){
+   for(let x=-300;x<300;x+=60){
+    poly([
+     project(x,y),
+     project(x+60,y),
+     project(x+60,y+60),
+     project(x,y+60)
+    ],(x+y)%120?'#347d86':'#39888e')
 
-   rect(x,y,1,Y-y+1,['#85bce3','#5d95d1','#367bb0'][j])
+    if(Math.abs(x+30)>220){
+     let [a,b]=project(x+30,y+30)
 
-   if(p<13&&!j){
-    rect(x,y,1,14-p+Math.sin(x)*2,'#e2fbff')
-   }
-  }
- }
-
- // 湖
- rect(0,Y-16,W,16,'#54cfe6')
-
- for(let i=0;i<80;i++){
-  rect(rnd(W),Y-rnd(15),rnd(13),1,'#b9fff3')
- }
-
- // 森
- for(let j=0;j<2;j++){
-  for(let i=0;i<W;i+=5){
-   let h=4+rnd(12)+(Math.abs(i/W-.5)**3)*260
-
-   for(let n=0;n<h;n++){
-    rect(
-     i-n*.25,Y-h+n,1+n*.52,1,
-     n%7<2?'#46bc91':j?'#1c776e':'#239797'
-    )
-   }
-  }
- }
-
- // 草原と道
- rect(0,Y,W,H-Y,'#8ed950')
- rect(0,Y+6,W,H*.18,'#f4c675')
-
- for(let i=0;i<W*2;i++){
-  let x=rnd(W),y=rnd(H*.18)
-
-  rect(x,Y+6+y,1+rnd(5),1,
-   pick(['#ffd98c','#e7ac67','#fbd385']))
-
-  rect(x,Y+rnd(6),3,2,'#b1ef50')
-  rect(x,Y+H*.18+rnd(10),3,4,'#92da49')
- }
-
- // 草花
- for(let i=0;i<W;i++){
-  let x=rnd(W),y=H-rnd(H*.11)
-
-  rect(x,y,2,3,'#48a951')
-  rect(x+2,y-1,1,2,'#368d55')
-
-  if(i%5==0){
-   plus(x,y-2,1,pick([white,gold,'#ff7898']))
-  }
- }
-
- ctx=screenCanvas.getContext('2d')
-}
-
-new ResizeObserver(landscape).observe(screenCanvas)
-landscape()
-
-// タイトル用ビットマップフォント
-const letters={
- M:'HVLLHHH',
- I:'E44444E',
- N:'HPLJHHH',
- O:'EHHHHHE',
- V:'HHHHHA4',
- E:'VGGUGGV',
- R:'UHHUKIH',
- D:'UHHHHHU',
- U:'HHHHHHE',
- G:'EFGNHHE'
-}
-
-function logo(s,y,z){
- let x=(W-(s.length*6-1)*z)/2
-
- for(let e of [3,2,1,0]){
-  for(let i=0;i<s.length;i++){
-   for(let j=0;j<7;j++){
-    for(let k=0;k<5;k++){
-     if(parseInt(letters[s[i]][j],32)&16>>k){
-      rect(
-       x+(6*i+k)*z-e,
-       y+j*z-e+(e==3?0:e?z:0),
-       z+2*e,z+2*e,
-       e>=2?ink:e?'#ad3939':
-       j<3?white:j<5?gold:'#ff9a24'
-      )
-     }
+     oval(a,b,12,5,'#236477')
+     box(a-3,b-7,4,6,mint)
     }
    }
   }
- }
-}
 
-function title(t){
- let z=Math.min(6,Math.floor((W-10)/65),Math.floor(H*.025))
- let y=Math.round(H*.30)
- let b=Math.floor(Math.min(W/80,H/45))
- let f=Y+H*.13
+  // 敵の出現ゲート
+  let [a,b]=project(0,0)
 
- logo('MINI',y-9*z,z-1)
- logo('OVERDUNGEON',y,z)
+  oval(a,b,W*.16,12,ink)
+  oval(a,b,W*.138,8,'#ed75bf')
+  oval(a,b,W*.116,5,'#682a82')
 
- for(let side of [-1,1]){
-  for(let i=0;i<3;i++){
-   rect(
-    W/2+side*(13*z+i*z)-2*z,
-    y-(5+i)*z,
-    4*z,z-1,gold
-   )
+  // 手前の自陣
+  let [x,y]=project(0,568)
+
+  oval(x,y,Math.min(83,W*.19),14,'#163d59')
+
+  for(let i=-1;i<=1;i++){
+   let h=i?22:39
+   let m=x+i*25
+
+   box(m-12,y-h,24,h,'#b4cbf1')
+   box(m-12,y-h,8,h,'#7288c2')
+   box(m-4,y-14,8,14,ink)
+
+   poly([
+    [m-16,y-h],
+    [m,y-h-16],
+    [m+16,y-h]
+   ],'#5240ac')
+  }
+
+  // 拠点クリスタル
+  poly([
+   [x,y-73],
+   [x+10,y-57],
+   [x,y-43],
+   [x-10,y-57]
+  ],mint)
+
+ }else{
+  // タイトル背景
+  let r=Math.min(W,H)*.245
+
+  oval(W/2,H*.4,r,r,'#ffca8477')
+
+  oval(
+   W/2,H*.4,
+   r*.88,r*.88,
+   '#ffe4a9'
+  )
+
+  for(let i=0;i<44;i++){
+   let x=rnd(W)
+   let y=H*(.51+rnd(.22))
+
+   poly([
+    [x-65,H],
+    [x,y],
+    [x+68,H]
+   ],i%2?'#443a85':'#574698')
   }
  }
 
- let small=screenCanvas.clientWidth<=640
+ sky=document.createElement('canvas')
+ sky.width=field.width
+ sky.height=field.height
 
- for(let [id,p,size] of [
-  [13,.11,b],
-  [12,.24,b],
-  [0,.76,b],
-  [3,.9,b]
- ]){
-  let x=W*p,foot=small?Y+3:f
+ sky.getContext('2d').drawImage(field,0,0)
 
-  rect(x-size*5,foot,size*10,2,'#bf884f')
-  sprite(id,x,foot-1+Math.sin(t*4+id)*1.5,size)
- }
-
- for(let i=0;i<20;i++){
-  plus(
-   (i*79)%W,
-   H*.12+i*27%(H*.44),
-   Math.sin(t*3+i)>0?1:0,
-   white
-  )
- }
+ if(mode=='map')links()
 }
 
-// カード定義
+// ==================================================
+// カード・遺物・マップ定義
+// ==================================================
+
 const names=[
- '騎士','弓兵','盾兵','魔導士','聖騎士',
- '鉄びし','火炎罠','氷結罠',
- '治癒','鼓舞','雷撃','星降り'
+ '雪うさ隊',
+ '火種ボム',
+ '蒼騎士',
+ '星読み',
+ '森の弓手',
+ '門守り',
+ '紅蓮地雷',
+ '霜の紋',
+ '跳躍砲',
+ '流星雨',
+ '星の雫',
+ '進軍歌'
 ]
 
-const costs=[2,2,3,4,4,1,2,2,2,2,3,4]
-
-const effects=[
- '近接攻撃','遠距離','前線防御','範囲攻撃','重装近接',
- '単体に90','周囲に80','4秒停止',
- '城と味方+40','6秒攻速倍','先頭に150','全敵に65'
+const desc=[
+ '4匹召喚',
+ '5秒か死で爆発',
+ '近接の主力',
+ '範囲攻撃',
+ '遠距離射撃',
+ '高い耐久力',
+ '周囲に140',
+ '4秒凍結',
+ '味方を投射',
+ '周囲に175',
+ '城と味方+45',
+ '6秒攻速倍'
 ]
 
-// レリック定義
+const costs=[
+ 1,2,2,4,2,3,2,1,1,3,3,2
+]
+
 const relics=[
- '月の雫｜回復速度+35%',
- '巨人の盾｜召喚HP+40%',
- '星の杯｜開始時エネルギー+3',
- '赤い牙｜味方の攻撃力+35%',
- '魔法の羽｜魔法コスト−1',
- '茨の冠｜罠の威力・時間+60%'
+ '青月石｜マナ回復+30%',
+ '金の殻｜味方HP+40%',
+ '夜光瓶｜初期マナ+3',
+ '狼の牙｜攻撃+30%',
+ '白い羽｜魔法コスト−1',
+ '火花石｜罠と投射+60%'
 ]
 
-// HP、攻撃力、射程、移動速度、攻撃間隔
-const units={
- 0:[100,18,36,64,.86],
- 1:[46,13,260,48,.92],
- 2:[260,9,36,40,1.3],
- 3:[68,26,220,48,1.5],
- 4:[185,30,45,58,.95],
-
- 12:[54,10,34,36,1.2],
- 13:[86,15,40,44,1],
- 14:[44,9,32,90,.72],
- 15:[72,13,175,46,1.25],
- 16:[220,28,42,32,1.45],
- 17:[1450,42,115,26,1.15]
-}
-
-// 各数字は敵の種類
-const waves=[
- '001001',
- '01021201',
- '2103102311',
- '140230241301',
- '42314203142413',
- '50021342143'
+// 下の行から順番に進む
+const path=[
+ [0,1,0],
+ [2,4,3],
+ [1,0,1],
+ [3,2,4],
+ [0,1,3],
+ [5]
 ]
 
-// Web Audioによる効果音
-let audio,sound=true
+const nodes=[
+ '⚔ 戦闘',
+ '♜ 強敵',
+ '◆ 商店',
+ '♨ 休憩',
+ '？ 奇遇',
+ '♛ 竜王'
+]
 
-function tone(f,d=.1,type='triangle'){
- if(!sound||!audio)return
-
- let o=audio.createOscillator()
- let g=audio.createGain()
- let t=audio.currentTime
-
- o.type=type
- o.frequency.value=f
- o.frequency.exponentialRampToValueAtTime(f*1.5,t+d)
-
- g.gain.value=.055
- g.gain.exponentialRampToValueAtTime(.0001,t+d)
-
- o.connect(g)
- g.connect(audio.destination)
- o.start()
- o.stop(t+d)
-}
-
-$('sound').onclick=()=>{
- $('sound').textContent=(sound=!sound)?'音 ON':'音 OFF'
- tone(510)
-}
-
+// ==================================================
 // ゲーム状態
-let mode='title'
-let deck,hand,draw,used,owned
-let hp,energy,stage,clock,selected
-let mobs,traps,fx
-let spawn,wait,buff,shake,notice
+// ==================================================
 
-const has=i=>owned.includes(i)
-const cost=i=>costs[i]-(i>=8&&has(4)?1:0)
+let mode='home'
+let audio
+let sound=true
+let speed=1
 
-// Fisher-Yatesシャッフル
+let route,deck,hp,cash,bag,items,clock
+let units=[],traps=[],fx=[]
+let draw,hand,used,mana,sel
+let waves,wave,delay,boost,shake,msg,kind
+
+const has=i=>bag.includes(i)
+
+const cost=i=>
+ costs[i]-(i>=9&&has(4)?1:0)
+
+const ids=a=>a.map((_,i)=>i)
+
 function shuffle(a){
  for(let i=a.length-1;i>0;i--){
   let j=Math.floor(rnd(i+1))
   ;[a[i],a[j]]=[a[j],a[i]]
  }
+
  return a
 }
 
-// 山札が空なら捨て札を再利用
+// ==================================================
+// Web Audio 効果音
+// ==================================================
+
+function beep(f,t=.1,end=f*1.4){
+ if(!sound||!audio)return
+
+ let o=audio.createOscillator()
+ let g=audio.createGain()
+ let s=audio.currentTime
+
+ o.type='triangle'
+ o.frequency.value=f
+ o.frequency.exponentialRampToValueAtTime(end,s+t)
+
+ g.gain.value=.065
+ g.gain.exponentialRampToValueAtTime(.001,s+t)
+
+ o.connect(g)
+ g.connect(audio.destination)
+
+ o.start()
+ o.stop(s+t)
+}
+
+$('#sound').onclick=()=>{
+ $('#sound').textContent=(sound=!sound)?'音入':'音切'
+ beep(500)
+}
+
+// ==================================================
+// 汎用メニュー
+// ==================================================
+
+function btn(parent,text,fn,cls=''){
+ let b=document.createElement('button')
+
+ b.innerHTML=text
+ b.onclick=fn
+ b.className=cls
+
+ parent.append(b)
+ return b
+}
+
+function panel(state,title,note){
+ menu.querySelector('.book')?.remove()
+
+ mode=state
+
+ menu.hidden=false
+ menu.className=state
+
+ $('h1').innerHTML=title
+ $('#note').textContent=note
+
+ opts.replaceChildren()
+
+ $('header').hidden=true
+ $('footer').hidden=true
+}
+
+// ==================================================
+// タイトル・ラン開始
+// ==================================================
+
+function home(){
+ panel(
+  'home',
+  '<span>MINI</span>OVERDUNGEON',
+  '道を選び、奥から迫る敵から手前の砦を守ろう\n'+
+  'カードを選んで戦場をタップ。同じ味方に重ねて合体！\n'+
+  'Ⅱ で時間を止めたまま配置できるよ'
+ )
+
+ btn(opts,'▶　星渡りの旅へ',begin,'cta')
+}
+
+function begin(){
+ let AC=window.AudioContext||window.webkitAudioContext
+
+ if(AC&&!audio)audio=new AC()
+
+ audio?.resume()
+ beep(440)
+
+ // 初期デッキ12枚
+ deck=[
+  0,0,1,2,2,3,4,5,6,7,8,9
+ ].map(id=>({id,p:1}))
+
+ hp=300
+ cash=36
+ route=[]
+ bag=[]
+ items=[1,1,1]
+ clock=0
+
+ map()
+}
+
+const stats=()=>
+ '♥ '+hp+'/300　◆ '+cash+' G　山札 '+deck.length+'枚'
+
+// ==================================================
+// 分岐マップ
+// ==================================================
+
+const px=(i,j)=>i==5?50:18+32*j
+const py=i=>92-i*16.8
+
+const linked=(i,j,k)=>
+ i==5||Math.abs(j-k)<=1
+
+function links(){
+ let a=$('#links')
+ if(!a)return
+
+ let w=a.width=a.clientWidth*2
+ let h=a.height=a.clientHeight*2
+
+ let g=a.getContext('2d')
+
+ for(let i=1;i<6;i++){
+  path[i].forEach((_,j)=>{
+   path[i-1].forEach((_,k)=>{
+    if(!linked(i,j,k))return
+
+    g.strokeStyle=
+     route[i-1]==k&&
+     (route[i]==j||i==route.length)
+      ?gold
+      :'#7571a1'
+
+    g.lineWidth=4
+    g.beginPath()
+
+    g.moveTo(
+     px(i-1,k)*w/100,
+     py(i-1)*h/100
+    )
+
+    g.lineTo(
+     px(i,j)*w/100,
+     py(i)*h/100
+    )
+
+    g.stroke()
+   })
+  })
+ }
+}
+
+function map(){
+ panel(
+  'route',
+  '星の航路　'+(route.length+1)+'/6',
+  stats()+'\n下から上へ、金色の地点を選択'
+ )
+
+ mode='map'
+
+ opts.innerHTML='<canvas id="links"></canvas>'
+
+ path.forEach((row,i)=>{
+  row.forEach((type,j)=>{
+   let ok=
+    i==route.length&&
+    (!i||linked(i,j,route[i-1]))
+
+   let b=btn(
+    opts,
+    nodes[type],
+    ()=>{
+     route.push(j)
+     kind=type
+
+     beep(340)
+
+     if(type==2){
+      let stock=shuffle(
+       ids(names).filter(i=>
+        i!=8||
+        deck.filter(a=>a.id==8).length<3
+       )
+      ).slice(0,3)
+
+      shop(stock)
+
+     }else if(type==3){
+      rest()
+     }else if(type==4){
+      eventRoom()
+     }else{
+      fight()
+     }
+    },
+    ok?'active':route[i]==j?'done':''
+   )
+
+   b.disabled=!ok
+   b.style.left=px(i,j)+'%'
+   b.style.top=py(i)+'%'
+  })
+ })
+
+ links()
+
+ if(bag.length){
+  btn(menu,'遺物一覧 '+bag.length,()=>{
+   panel(
+    'items',
+    '所持遺物',
+    bag.map(i=>relics[i]).join('\n')
+   )
+
+   btn(opts,'地図へ',map)
+  },'book')
+ }
+}
+
+const heal=n=>
+ hp=Math.min(300,hp+Math.round(n))
+
+const detail=a=>
+ a.p==1
+  ?desc[a.id]
+  :a.id<6
+   ?'体力・攻撃×1.5'
+   :desc[a.id].replace(
+     /\d+/,
+     n=>Math.round(n*a.p)
+    )
+
+const cardName=a=>
+ names[a.id]+(a.p>1?'＋':'')
+
+// ==================================================
+// カード削除・強化
+// ==================================================
+
+function chooseCard(remove,back){
+ panel(
+  'list',
+  remove?'削除するカード':'強化するカード',
+  stats()
+ )
+
+ deck.forEach((a,i)=>{
+  let b=btn(
+   opts,
+   cardName(a)+'<small>'+desc[a.id]+'</small>',
+   ()=>{
+    if(remove){
+     cash-=35
+     deck.splice(i,1)
+     back()
+    }else{
+     a.p=1.5
+     map()
+    }
+   }
+  )
+
+  // デッキが成立しなくなる削除を防ぐ
+  b.disabled=remove
+   ?deck.length<=5||
+    a.id<6&&deck.filter(t=>t.id<6).length<=2
+   :a.p>1
+ })
+
+ btn(opts,'戻る',back,'cta')
+}
+
+// ==================================================
+// ショップ
+// ==================================================
+
+function shop(stock){
+ panel(
+  'shop',
+  '彗星商店',
+  stats()+'\nカードを購入するか、不要なカードを削除'
+ )
+
+ for(let id of stock){
+  btn(
+   opts,
+   names[id]+'　45 G'+
+   '<small>◆'+cost(id)+'　'+desc[id]+'</small>',
+   ()=>{
+    cash-=45
+    deck.push({id,p:1})
+
+    shop(stock.filter(i=>i!=id))
+   },
+   'reward'
+  ).disabled=cash<45
+ }
+
+ btn(
+  opts,
+  '1枚削除　35 G',
+  ()=>chooseCard(true,()=>shop(stock))
+ ).disabled=cash<35||deck.length<=5
+
+ btn(opts,'出発',map,'cta')
+}
+
+// ==================================================
+// 休憩
+// ==================================================
+
+function rest(){
+ panel('rest','星明かりの宿',stats())
+
+ btn(opts,'砦を修復　+120 HP',()=>{
+  heal(120)
+  map()
+ })
+
+ btn(
+  opts,
+  '1枚強化　性能×1.5',
+  ()=>chooseCard(false,rest)
+ ).disabled=deck.every(a=>a.p>1)
+}
+
+// ==================================================
+// ランダムイベント
+// ==================================================
+
+function eventRoom(){
+ let gift=pick([0,1,2])
+
+ panel(
+  'event',
+  ['落ちた宝箱','旅の薬師','虹色の泉'][gift],
+  stats()
+ )
+
+ btn(
+  opts,
+  [
+   '金貨を拾う　+65 G',
+   '薬をすべて補充',
+   '砦を修復　+90 HP'
+  ][gift],
+  ()=>{
+   if(!gift)cash+=65
+   else if(gift==1)items.fill(1)
+   else heal(90)
+
+   map()
+  }
+ )
+
+ btn(opts,'星と契約　HP40で遺物',()=>{
+  hp-=40
+
+  bag.push(
+   pick(ids(relics).filter(i=>!has(i)))
+  )
+
+  map()
+ }).disabled=hp<=40||bag.length==6
+}
+
+// ==================================================
+// クリア・敗北
+// ==================================================
+
+function end(win){
+ panel(
+  'end',
+  win?'星渡りの砦を守った！':'砦が陥落した',
+  '到達地点 '+route.length+'/6'+
+  '　ウェーブ '+wave+'/'+waves.length+
+  '\n戦闘時間 '+clock.toFixed(1)+' 秒'
+ )
+
+ btn(opts,'リトライ',begin,'cta')
+}
+
+// ==================================================
+// 戦闘報酬
+// ==================================================
+
+function reward(){
+ if(kind==5)return end(true)
+
+ // 未入手カード優先
+ let id=pick(
+  ids(names).filter(i=>
+   !deck.some(a=>a.id==i)
+  )
+ )??pick([0,1,2,3,4,5])
+
+ let a=pick(deck.filter(t=>t.p==1))
+
+ let r=pick(
+  ids(relics).filter(i=>!has(i))
+ )
+
+ // 使用済みポーションを1つ補充
+ let refill=pick(
+  ids(items).filter(i=>!items[i])
+ )
+
+ if(refill!=null)items[refill]=1
+
+ if(kind==1)cash+=45
+
+ panel(
+  'reward',
+  kind==1?'強敵撃破　+45 G':'戦闘勝利',
+  stats()+'\n'+
+  (refill==null?'':'薬を1本補充　')+
+  '報酬を1つ選択'
+ )
+
+ function offer(s,f){
+  btn(opts,s,()=>{
+   f()
+   map()
+  },'reward')
+ }
+
+ offer(
+  '追加　'+names[id]+
+  '<small>◆'+cost(id)+'　'+desc[id]+'</small>',
+  ()=>deck.push({id,p:1})
+ )
+
+ if(a){
+  offer(
+   '強化　'+names[a.id]+
+   '<small>性能×1.5</small>',
+   ()=>a.p=1.5
+  )
+ }else{
+  offer('財宝　+65 G',()=>cash+=65)
+ }
+
+ offer(
+  '遺物　'+
+  relics[r].replace('｜','<small>')+
+  '</small>',
+  ()=>bag.push(r)
+ )
+
+ beep(580,.35)
+}
+
+// ==================================================
+// デッキ循環
+// ==================================================
+
 function deal(){
  if(!draw.length){
   draw=shuffle(used)
   used=[]
  }
+
  return draw.pop()
 }
 
-// 手札の描画
-function showHand(){
- $('hand').replaceChildren()
+// ==================================================
+// 一時停止・倍速
+// ==================================================
 
- hand.forEach(({id,up},i)=>{
-  let el=document.createElement('button')
-  el.className='card'
+function tempo(n){
+ speed=n
 
-  el.style.setProperty(
-   '--c',
-   id<5?'#66d9ff':id<8?'#ffad51':'#cf98ff'
-  )
-
-  let description=up
-   ?effects[id].replace(/\d+/,n=>n*1.5)
-   :effects[id]
-
-  el.innerHTML=
-   '<b>'+cost(id)+'</b>'+
-   '<canvas width="44" height="32"></canvas>'+
-   names[id]+(up?'＋':'')+
-   '<small>'+description+'</small>'
-
-  ctx=el.querySelector('canvas').getContext('2d')
-  sprite(id,22,28,2)
-  ctx=screenCanvas.getContext('2d')
-
-  el.onclick=()=>select(i)
-  $('hand').append(el)
+ ;['stop','one','two'].forEach((id,i)=>{
+  $('#'+id).classList.toggle('active',i==n)
  })
 }
 
-// 新しいラン
-function begin(){
- let AC=window.AudioContext||window.webkitAudioContext
+$('#stop').onclick=()=>tempo(speed?0:1)
+$('#one').onclick=()=>tempo(1)
+$('#two').onclick=()=>tempo(2)
 
- if(AC&&!audio)audio=new AC()
- audio?.resume()
-
- deck=[0,0,1,1,2,3,5,7,8,11].map(id=>({
-  id,up:false
- }))
-
- stage=0
- hp=300
- owned=[]
- clock=0
-
- $('guide').hidden=true
- $('start').hidden=true
- $('tray').hidden=false
- $('hud').hidden=false
-
- next()
+document.onvisibilitychange=()=>{
+ if(document.hidden&&mode=='fight'){
+  tempo(0)
+ }
 }
 
-$('start').onclick=begin
+// ==================================================
+// 戦闘開始
+// ==================================================
 
-// ウェーブ開始
-function next(){
- mobs=[]
- traps=[]
+function fight(){
+ mode='fight'
+
+ menu.hidden=true
+ $('header').hidden=false
+ $('footer').hidden=false
+
+ units=[]
  fx=[]
+ traps=[]
 
- spawn=wait=buff=shake=notice=0
- energy=has(2)?10:7
- selected=-1
+ sel=-1
+
+ mana=has(2)?10:7
+
+ boost=shake=delay=wave=msg=0
+
+ tempo(1)
 
  draw=shuffle(deck.slice())
  used=[]
  hand=Array.from({length:4},deal)
 
- showHand()
- resume()
- tone(490,.25)
-}
+ let n=route.length
 
-function resume(){
- mode='play'
- $('modal').hidden=true
- $('pause').hidden=false
-}
+ // 通常戦闘3ウェーブ、強敵・ボス4ウェーブ
+ waves=Array.from(
+  {length:kind==1||kind==5?4:3},
+  (_,i)=>{
+   let a=Array.from(
+    {length:4+n+i},
+    ()=>pick([
+     12,12,13,14,15,
+     ...(n+i>4?[16]:[])
+    ])
+   )
 
-// 共通ダイアログ
-function dialog(state,title,info,buttons){
- mode=state
- $('modal').hidden=false
- $('pause').hidden=true
+   if(kind==1)a.push(16)
 
- $('heading').textContent=title
- $('note').textContent=info
- $('choices').replaceChildren()
+   if(kind==5&&i==3){
+    a.unshift(17)
+   }
 
- for(let [label,fn] of buttons){
-  let b=document.createElement('button')
-
-  if(buttons.length==1)b.className='gold'
-
-  b.innerHTML=label
-  b.onclick=fn
-  $('choices').append(b)
- }
-}
-
-function pause(){
- if(mode=='play'){
-  dialog(
-   'pause',
-   '一時停止',
-   '遺物　'+(owned.map(i=>relics[i]).join(' ／ ')||'なし'),
-   [['▶　再開',resume]]
-  )
- }
-}
-
-$('pause').onclick=pause
-
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden)pause()
-})
-
-// 勝利・敗北
-function finish(win){
- tone(win?770:99,.6)
-
- dialog(
-  'end',
-  win?'VICTORY！':'GAME OVER',
-  '到達ウェーブ '+
-  (stage==5?'6（竜王）':stage+1)+
-  '　'+
-  (win?'クリアタイム ':'戦闘時間 ')+
-  clock.toFixed(1)+' 秒',
-  [['リトライ',begin]]
- )
-}
-
-// 3択報酬
-function reward(){
- if(stage==5)return finish(true)
-
- let available=names
-  .map((_,i)=>i)
-  .filter(i=>!deck.some(c=>c.id==i))
-
- let id=pick(available)??pick(deck).id
-
- let c=pick(deck.filter(c=>!c.up))
-
- let r=pick(
-  relics.map((_,i)=>i).filter(i=>!has(i))
- )
-
- function choose(fn){
-  return ()=>{
-   fn()
-   stage++
-   next()
+   return a
   }
- }
-
- tone(680,.35)
-
- dialog(
-  'reward',
-  'WAVE '+(stage+1)+' CLEAR',
-  '報酬を1つ選んで'+
-  (stage==4?'竜王戦':'次のウェーブ')+'へ',
-  [
-   [
-    'カード追加　'+names[id]+
-    '<small>コスト '+cost(id)+
-    ' ／ '+effects[id]+'</small>',
-    choose(()=>deck.push({id,up:false}))
-   ],
-   [
-    '強化　'+names[c.id]+
-    '＋<small>1枚の性能を1.5倍に</small>',
-    choose(()=>c.up=true)
-   ],
-   [
-    '遺物　'+relics[r].replace('｜','<small>')+'</small>',
-    choose(()=>owned.push(r))
-   ]
-  ]
- )
-}
-
-function message(s){
- $('hint').textContent=s
- notice=1.2
-}
-
-// カード選択
-function select(i){
- if(mode!='play')return
-
- let id=hand[i].id
- let cancel=selected==i
-
- selected=-1
- notice=0
-
- if(cancel)return
-
- if(energy<cost(id)){
-  return message('エネルギー不足')
- }
-
- selected=i
-
- if(id>=8)play(0)
- else tone(420)
-}
-
-// ゲーム内部の横座標をCanvas座標に変換
-const X=x=>Math.round(x*W/1000)
-
-// ダメージ表示
-function pop(u,s,color){
- if(fx.length<150){
-  fx.push({
-   x:u.x,y:u.y-24,s,color,life:.75
-  })
- }
-}
-
-// 破裂エフェクト
-function burst(u,color){
- for(let i=0;i<10&&fx.length<150;i++){
-  fx.push({
-   x:u.x,
-   y:u.y-7,
-   v:rnd(180)-90,
-   w:rnd(70)-45,
-   color,
-   life:.4
-  })
- }
-}
-
-// ユニット生成
-function add(id,x,y,p=1){
- let [life,atk,range,speed,delay]=units[id]
- let enemy=id>=12
-
- life=Math.round(
-  life*p*(enemy?1:has(1)?1.4:1)
  )
 
- mobs.push({
-  x,y,id,enemy,
-  hp:life,
-  max:life,
-  atk:Math.round(atk*p*(!enemy&&has(3)?1.35:1)),
-  range,
-  speed,
-  delay,
-  cd:.25,
-  ice:0,
-  hit:0
+ // マナクリスタル
+ $('#mana').innerHTML=
+  '<i></i>'.repeat(10)+' <span></span>'
+
+ // ポーション
+ $('#belt').replaceChildren()
+
+ ;['爆弾','城+90','魔力+6'].forEach((name,i)=>{
+  let b=btn($('#belt'),'⚗'+name,()=>{
+   if(!items[i])return
+
+   if(!i){
+    if(!foes().length){
+     return say('敵がいません')
+    }
+
+    for(let u of foes()){
+     hurt(u,155)
+    }
+
+    shake=.23
+
+   }else if(i==1){
+    heal(90)
+   }else{
+    mana=Math.min(10,mana+6)
+   }
+
+   items[i]=0
+   b.disabled=true
+
+   beep(660,.22)
+  })
+
+  b.style.setProperty(
+   '--t',
+   ['#ffb494','#ff94ac',mint][i]
+  )
+
+  b.disabled=!items[i]
+ })
+
+ resize()
+ cards()
+ step(0)
+}
+
+// ==================================================
+// 手札
+// ==================================================
+
+function cards(){
+ $('#hand').replaceChildren()
+
+ hand.forEach((a,i)=>{
+  let id=a.id
+
+  let b=btn(
+   $('#hand'),
+   '<b>'+cost(id)+'</b>'+
+   cardName(a)+
+   '<small>'+detail(a)+'</small>',
+   ()=>{
+    if(mana<cost(id))return
+
+    if(sel==i){
+     sel=-1
+     return
+    }
+
+    sel=i
+    msg=0
+
+    // 即時魔法
+    if(id>=10)play()
+    else beep(420)
+   },
+   'card'
+  )
+
+  b.style.setProperty(
+   '--t',
+   id<6?'#6ce9ea':
+   id<9?'#ffb454':'#d699ff'
+  )
+
+  b.prepend(icon(id,80))
  })
 }
 
-// ダメージ処理
-function hit(u,n){
- if(u.hp<=0)return
+// 次ウェーブ予告
+function preview(){
+ let a=$('#preview')
 
- u.hp-=Math.round(n)
- u.hit=.13
+ a.textContent=
+  '波 '+(wave+1)+'/'+waves.length+'　'+
+  (waves[wave+1]?'次 ':'最終波')
 
- pop(u,Math.round(n),u.enemy?gold:'#ff9d9d')
-
- if(u.hp<=0){
-  burst(u,u.enemy?'#ffd54d':'#6defff')
-  tone(160)
+ for(let id of new Set(waves[wave+1])){
+  a.append(icon(id,19))
  }
 }
 
-const foes=()=>mobs.filter(u=>u.enemy&&u.hp>0)
+function say(s){
+ $('#hint').textContent=s
+ msg=1.2
+}
 
+// ==================================================
+// HUD
+// ==================================================
+
+function hud(){
+ $('#status').textContent=
+  '♥ '+hp+'　◆ '+cash+' G'
+
+ $('#mana span').textContent=Math.floor(mana)
+
+ document.querySelectorAll('i').forEach((e,i)=>{
+  e.classList.toggle('on',i<mana-.99)
+ })
+
+ hand.forEach((a,i)=>{
+  let b=$('#hand').children[i]
+
+  b.disabled=cost(a.id)>mana
+  b.classList.toggle('pick',i==sel)
+ })
+
+ if(msg>0)return
+
+ let id=hand[sel]?.id
+
+ $('#hint').textContent=
+  (speed?'':'停止中　')+
+  (sel<0
+   ?'山 '+draw.length+
+    '　捨 '+used.length+
+    '　味方 '+friends().length+'/40'+
+    '　遺物 '+bag.length+
+    (boost>0?'　倍速攻撃':'')
+   :id<6
+    ?'青い範囲に召喚 ／ 金の輪で合体'
+    :id==8
+     ?'飛ばす味方を選択'
+     :'発動地点をタップ'
+  )
+}
+
+// ==================================================
+// ユニット定義
+// HP、攻撃、移動、射程、攻撃間隔
+// ==================================================
+
+const data=[
+ [19,5,87,28,.84],       // 雪うさ隊
+ [48,6,103,24,1],        // 火種ボム
+ [128,23,71,38,.82],     // 蒼騎士
+ [62,29,56,164,1.4],     // 星読み
+ [53,15,63,205,.88],     // 森の弓手
+ [280,12,44,34,1.2],     // 門守り
+
+ null,null,null,null,null,null,
+
+ [50,9,35,28,1.3],       // スライム
+ [87,15,48,33,1],        // スケルトン
+ [37,8,95,25,.7],        // コウモリ
+ [68,11,46,134,1.3],     // ゴブリン
+ [212,27,32,38,1.25],    // オーガ
+ [2300,48,26,96,1.2]     // 竜王
+]
+
+const friends=()=>
+ units.filter(u=>!u.enemy&&u.hp>0)
+
+const foes=()=>
+ units.filter(u=>u.enemy&&u.hp>0)
+
+const dist=(a,b)=>
+ Math.hypot(a.x-b.x,a.y-b.y)
+
+// ==================================================
+// ユニット生成
+// ==================================================
+
+function spawn(id,x,y,p=1){
+ let [life,atk,v,r,cd]=data[id]
+
+ let enemy=id>=12
+
+ let q=enemy
+  ?(1+.15*(route.length-1))*
+   (kind==1?1.27:1)
+  :p
+
+ life=Math.round(
+  life*q*(!enemy&&has(1)?1.4:1)
+ )
+
+ units.push({
+  id,x,y,
+  enemy,
+  hp:life,
+  max:life,
+  v,r,cd,
+
+  atk:atk*q*(!enemy&&has(3)?1.3:1),
+
+  lvl:1,
+  wait:.2,
+  ice:0,
+  fuse:5,
+  fly:0,
+  flash:0
+ })
+}
+
+// ==================================================
+// エフェクト
+// ==================================================
+
+function spark(u,col,s=''){
+ if(fx.length>=260)return
+
+ fx.push({
+  x:u.x,
+  y:u.y,
+  col,
+  s,
+  t:s?.8:.43,
+  dx:rnd(90)-45,
+  dy:rnd(80)-65
+ })
+}
+
+function burst(u,col){
+ for(let i=0;i<12;i++){
+  spark(u,col)
+ }
+}
+
+function blast(u,r,n){
+ burst(u,gold)
+
+ shake=.12
+
+ beep(160,.18,45)
+
+ for(let a of foes()){
+  if(dist(u,a)<r)hurt(a,n)
+ }
+}
+
+// ==================================================
+// ダメージ・撃破処理
+// ==================================================
+
+function hurt(u,n){
+ if(u.hp<=0)return
+
+ n=Math.round(n)
+
+ u.hp-=n
+ u.flash=.13
+
+ spark(u,u.enemy?gold:'#ff9db6',n)
+
+ if(u.hp>0)return
+
+ burst(u,u.enemy?gold:mint)
+
+ // 撃破報酬
+ if(u.enemy){
+  cash+=u.id==16?6:2
+ }
+
+ // 火種ボムは倒されると爆発
+ if(u.id==1){
+  blast(u,137,155*u.atk/6)
+ }
+}
+
+// 奥行きと合体レベルに応じた大きさ
+const size=u=>
+ Math.max(
+  1.4,
+  Math.min(W/130,H/115,4.2)
+ )*
+ scale(u.y)*
+ (
+  u.id==17?2.5:
+  u.id==16?1.5:
+  1+.37*(u.lvl-1)
+ )
+
+// ==================================================
 // カード発動
-function play(x,y=0){
- let i=selected
- let c=hand[i]
- let id=c.id
- let p=c.up?1.5:1
+// ==================================================
 
- let enemies=foes().sort((a,b)=>b.x-a.x)
+function play(x=0,y=0,target=null){
+ let a=hand[sel]
+ let id=a.id
+ let p=a.p
 
- if(id<5){
-  // 召喚
-  if(mobs.filter(u=>!u.enemy).length>=16){
-   return message('召喚上限 16体')
+ if(id<6){
+  // 召喚カード
+  if(target){
+   // 同種ユニットとの合体
+   target.lvl++
+
+   target.max=Math.round(
+    target.max*(1+p*.8)
+   )
+
+   target.hp=target.max
+   target.atk*=1+p*.85
+   target.fuse=5
+
+   burst(target,mint)
+   burst(target,gold)
+
+   spark(
+    target,
+    gold,
+    '合体 Lv.'+target.lvl
+   )
+
+   beep(360,.38,1460)
+   shake=.12
+
+  }else{
+   // 通常召喚
+   let m=Math.min(
+    id?1:4,
+    40-friends().length
+   )
+
+   if(!m){
+    return say('40体まで。金の輪で合体しよう')
+   }
+
+   for(let i=0;i<m;i++){
+    spawn(
+     id,
+     clamp(
+      x+(i-(m-1)/2)*24,
+      -282,
+      282
+     ),
+     y+(i%2)*14,
+     p
+    )
+   }
   }
 
-  add(id,x,y,p)
-  burst({x,y},'#82faff')
-
  }else if(id<8){
-  // 罠
-  if(traps.length>=12){
-   return message('設置上限 12個')
+  // 罠カード
+  if(traps.length>=16){
+   return say('罠は16個まで')
   }
 
   traps.push({
-   id,x,y,
+   x,y,id,
    p:p*(has(5)?1.6:1)
   })
 
  }else if(id==8){
-  // 治癒
-  hp=Math.min(300,hp+40*p)
-
-  for(let u of mobs){
-   if(!u.enemy&&u.hp>0){
-    u.hp=Math.min(u.max,u.hp+40*p)
-    pop(u,'+'+40*p,'#78ff9a')
-   }
+  // 跳躍砲
+  if(!target){
+   return say('投射する味方をタップ')
   }
 
-  burst({x:930,y:0},'#99ff85')
+  let e=foes().sort((a,b)=>a.y-b.y)[0]
+
+  Object.assign(target,{
+   fly:.55,
+
+   sx:target.x,
+   sy:target.y,
+
+   tx:e?.x??0,
+   ty:e?.y??65,
+
+   power:190*p*(has(5)?1.6:1)
+  })
 
  }else if(id==9){
-  // 鼓舞
-  buff+=6*p
+  // 流星雨
+  blast({x,y},148,175*p)
+
+ }else if(id==10){
+  // 星の雫
+  heal(45*p)
+
+  for(let u of friends()){
+   u.hp=Math.min(u.max,u.hp+45*p)
+   spark(u,mint,'＋')
+  }
 
  }else{
-  // 雷撃・星降り
-  if(!enemies.length){
-   selected=-1
-   return message('敵がいません')
-  }
-
-  for(let u of id==10?enemies.slice(0,1):enemies){
-   hit(u,(id==10?150:65)*p)
-   burst(u,'#eca3ff')
-  }
-
-  shake=.18
+  // 進軍歌
+  boost+=6*p
  }
 
- energy-=cost(id)
+ // カード消費と補充
+ mana-=cost(id)
 
- used.push(c)
- hand[i]=deal()
+ used.push(a)
+ hand[sel]=deal()
 
- selected=-1
- notice=0
+ sel=-1
+ msg=0
 
- tone(id>=8?630:310,.22)
- showHand()
+ cards()
+ beep(280)
 }
 
-// 戦場タップ
-screenCanvas.onclick=e=>{
- if(mode!='play'||selected<0)return
-
- let b=screenCanvas.getBoundingClientRect()
-
- let x=Math.max(
-  35,
-  Math.min(880,1000*(e.clientX-b.left)/b.width)
+// 合体・投射の対象判定
+const eligible=(u,id)=>
+ !u.enemy&&
+ u.hp>0&&
+ !u.fly&&
+ (
+  id==8||
+  u.id==id&&u.lvl<5
  )
 
- let y=Math.max(
-  9,
-  Math.min(29,(e.clientY-b.top)*H/b.height-Y)
- )
+// ==================================================
+// 戦場入力
+// ==================================================
 
- play(x,y)
-}
+field.onclick=e=>{
+ if(mode!='fight'||sel<0)return
 
-// 戦闘シミュレーション
-function step(dt){
- clock+=dt
- notice-=dt
- buff-=dt
- shake-=dt
- wait-=dt
+ let id=hand[sel].id
 
- // エネルギー自然回復
- energy=Math.min(
-  10,
-  energy+dt*(has(0)?1.35:1)*.89
- )
+ let r=field.getBoundingClientRect()
 
- let wave=waves[stage]
+ let a=e.clientX-r.left
+ let b=e.clientY-r.top
 
- // 敵の出現
- if(wait<=0&&spawn<wave.length&&mobs.length<42){
-  add(
-   12+Number(wave[spawn++]),
-   stage==5&&spawn==1?95:35,
-   9+rnd(20)
+ // 画面座標から疑似3D空間の座標へ逆変換
+ let y=(b/H-.09)*600/.85
+ let x=(a-W/2)/(W*.00156*scale(y))
+
+ let best=null
+ let d=Infinity
+
+ // タップ座標に最も近い対象を選択
+ for(let u of units){
+  if(!eligible(u,id))continue
+
+  let [h,k]=project(u.x,u.y)
+
+  let z=size(u)
+
+  let v=Math.hypot(
+   a-h,
+   b-k+z*5
   )
 
-  wait=stage==5?2.4:2.15-stage*.22
+  if(v<Math.max(23,z*7)&&v<d){
+   best=u
+   d=v
+  }
  }
 
- // 罠判定
+ // 配置範囲の制限
+ if(
+  !best&&id!=8&&
+  (
+   Math.abs(x)>300||
+   y<(id<6?185:0)||
+   y>540
+  )
+ ){
+  return say('光っている範囲をタップ')
+ }
+
+ play(x,y,best)
+}
+
+// ==================================================
+// 戦闘シミュレーション
+// ==================================================
+
+function step(dt){
+ clock+=dt
+ delay-=dt
+ boost-=dt
+
+ // マナ自然回復
+ mana=Math.min(
+  10,
+  mana+dt*1.52*(has(0)?1.3:1)
+ )
+
+ // 敵ウェーブの出現
+ if(
+  delay<=0&&
+  wave<waves.length&&
+  foes().length<32
+ ){
+  let group=waves[wave]
+
+  group.forEach((id,i)=>{
+   spawn(
+    id,
+    id==17
+     ?0
+     :((i+.5)/group.length-.5)*515,
+    10+rnd(34)
+   )
+  })
+
+  preview()
+
+  delay=6.5-route.length*.24
+  wave++
+ }
+
+ // 罠の発動
  for(let t of traps){
-  let u=foes().find(a=>Math.abs(t.x-a.x)<40)
-
-  if(!u)continue
-
-  for(let a of foes()){
-   if(a==u||(t.id!=5&&Math.abs(t.x-a.x)<125)){
-    if(t.id==7){
-     a.ice=4*t.p
-    }else{
-     hit(a,(t.id==5?90:80)*t.p)
-    }
-   }
+  if(!foes().some(u=>dist(t,u)<65)){
+   continue
   }
 
-  burst(t,t.id==7?'#75fcff':gold)
+  if(t.id==6){
+   // 紅蓮地雷
+   blast(t,127,140*t.p)
+
+  }else{
+   // 霜の紋
+   for(let u of foes()){
+    if(dist(t,u)<150){
+     u.ice=4*t.p
+    }
+   }
+
+   burst(t,mint)
+  }
+
   t.gone=true
-  tone(230)
  }
 
  traps=traps.filter(t=>!t.gone)
 
- // ユニットAI
- for(let u of mobs){
+ // 全ユニットの自動戦闘
+ for(let u of units){
+  if(u.hp<=0)continue
+
   u.ice-=dt
-  u.hit-=dt
 
-  if(u.hp<=0||u.ice>0)continue
+  // 投射されたユニットの移動
+  if(u.fly>0){
+   u.fly=Math.max(0,u.fly-dt)
 
-  u.cd-=dt*(!u.enemy&&buff>0?2:1)
+   u.x=u.tx+(u.sx-u.tx)*u.fly/.55
+   u.y=u.ty+(u.sy-u.ty)*u.fly/.55
 
-  let target=null
-  let d=u.enemy?925-u.x:Infinity
+   if(!u.fly){
+    blast(u,155,u.power)
+   }
 
-  // 一番近い相手を探す
-  for(let a of mobs){
+   continue
+  }
+
+  // 爆発ユニットのタイマー
+  if(u.id==1&&(u.fuse-=dt)<=0){
+   hurt(u,u.hp)
+   continue
+  }
+
+  // 凍結中は行動しない
+  if(u.ice>0)continue
+
+  u.wait-=dt*(
+   !u.enemy&&boost>0?2:1
+  )
+
+  // 敵は基本的に手前の砦を目指す
+  let t=u.enemy?{x:0,y:567}:null
+
+  let d=t?dist(t,u):Infinity
+
+  // 最も近い対立ユニットを検索
+  for(let a of units){
    if(
-    a.enemy!=u.enemy&&
-    a.hp>0&&
-    Math.abs(a.x-u.x)<d
+    a.hp<=0||
+    a.enemy==u.enemy||
+    a.fly
    ){
-    d=Math.abs(a.x-u.x)
-    target=a
+    continue
+   }
+
+   let l=dist(a,u)
+
+   if(l<d){
+    d=l
+    t=a
    }
   }
 
-  if(d>u.range){
+  if(!t)continue
+
+  if(d>u.r){
    // 射程外なら移動
-   if(target||u.enemy){
-    u.x+=Math.sign(
-     (target?target.x:925)-u.x
-    )*u.speed*dt
-   }
+   u.x+=(t.x-u.x)*dt*u.v/d
+   u.y+=(t.y-u.y)*dt*u.v/d
 
-  }else if(u.cd<=0){
-   // 攻撃
-   u.cd=u.delay
+  }else if(u.wait<=0){
+   // 攻撃開始
+   u.wait=u.cd
 
-   tone(u.enemy?108:210,.06)
+   if(t.id==null){
+    // 拠点への攻撃
+    hp=Math.max(
+     0,
+     hp-Math.round(u.atk)
+    )
 
-   let end=target||{x:925,y:8}
+    shake=.2
 
-   if(fx.length<150){
-    fx.push({
-     x:u.x,
-     y:u.y-9,
-     end,
-     color:u.enemy?'#ff805c':white,
-     life:.13
-    })
-   }
+    spark(
+     t,
+     '#ff8080',
+     '−'+Math.round(u.atk)
+    )
 
-   if(target){
-    hit(target,u.atk)
+    beep(90)
 
-    // 魔導士と竜王の範囲攻撃
-    if(u.id==3||u.id==17){
-     for(let a of mobs){
+    if(!hp)return end(false)
+
+   }else{
+    // 攻撃エフェクト
+    if(fx.length<260){
+     fx.push({
+      x:u.x,
+      y:u.y,
+      end:t,
+      t:.13,
+      col:u.enemy?'#ff9e85':mint
+     })
+    }
+
+    hurt(t,u.atk)
+
+    // 星読み・竜王・オーガの範囲攻撃
+    if(u.id==3||u.id==17||u.id==16){
+     for(let a of units){
       if(
-       a!=target&&
+       a!=t&&
        a.enemy!=u.enemy&&
-       Math.abs(a.x-target.x)<85
+       !a.fly&&
+       dist(t,a)<83
       ){
-       hit(a,u.atk*.55)
+       hurt(a,.65*u.atk)
       }
      }
     }
-
-   }else{
-    // 拠点への攻撃
-    hp=Math.max(0,hp-u.atk)
-    shake=.16
-
-    pop(end,'−'+u.atk,'#ff6565')
-
-    if(!hp)return finish(false)
    }
   }
  }
 
- // 撃破済みユニットの削除
- mobs=mobs.filter(u=>u.hp>0)
+ // 撃破済みユニットを除去
+ units=units.filter(u=>u.hp>0)
 
- // エフェクト更新
- for(let a of fx){
-  a.life-=dt
-
-  if(a.s){
-   a.y-=dt*26
-  }else if(!a.end){
-   a.x+=a.v*dt
-   a.y+=a.w*dt
-   a.w+=dt*110
+ // 敵を全滅させたら次ウェーブを早める
+ if(!foes().length){
+  if(wave==waves.length){
+   reward()
+  }else{
+   delay=Math.min(delay,.8)
   }
  }
-
- fx=fx.filter(a=>a.life>0)
-
- // ウェーブ終了
- if(spawn==wave.length&&!foes().length){
-  reward()
- }
 }
 
-// HUD更新
-function hud(){
- let dragon=mobs.find(u=>u.id==17)
+// ==================================================
+// スプライト描画
+// ==================================================
 
- $('wave').textContent=
-  (stage==5
-   ?'竜王 '+(dragon?dragon.hp:0)
-   :'WAVE '+(stage+1)+'/5'
-  )+'　城 '+hp+'/300'
+function sprite(id,x,y,z){
+ let a=icons[id]
 
- $('hp').value=hp
- $('boss').hidden=!dragon
-
- if(dragon){
-  $('boss').max=dragon.max
-  $('boss').value=dragon.hp
- }
-
- $('power').textContent='◆ '+energy.toFixed(1)+' / 10'
- $('mana').value=energy
-
- $('pile').textContent=
-  '山 '+draw.length+
-  '　捨 '+used.length+
-  '　遺物 '+owned.length
-
- if(notice<=0){
-  $('hint').textContent=
-   selected>=0
-    ?names[hand[selected].id]+' ▶ 戦場をタップして配置'
-    :buff>0
-     ?'攻撃速度 ×2　'+Math.ceil(buff)+'秒'
-     :'カードを選択'
- }
-
- hand.forEach((c,i)=>{
-  let b=$('hand').children[i]
-
-  b.classList.toggle('dim',energy<cost(c.id))
-  b.classList.toggle('pick',selected==i)
- })
+ c.drawImage(
+  a,
+  Math.round(x-a.width*z/2),
+  Math.round(y-a.height*z),
+  Math.round(a.width*z),
+  Math.round(a.height*z)
+ )
 }
 
+// ==================================================
 // 戦場描画
-function battle(){
- ctx.save()
+// ==================================================
 
+function paint(t,dt){
+ c.save()
+
+ // 控えめな画面シェイク
  if(
   shake>0&&
   !matchMedia('(prefers-reduced-motion: reduce)').matches
  ){
-  ctx.translate(Math.round(rnd(4)-2),1)
+  c.translate(
+   rnd(5)-2.5,
+   rnd(4)-2
+  )
  }
 
- // 拠点
- let x=Math.min(W-16,X(940))
- let y=Y+15
+ c.drawImage(sky,0,0,W,H)
 
- rect(x-12,y-33,24,34,ink)
- rect(x-10,y-32,20,31,'#b1a4ce')
- rect(x-8,y-30,13,29,white)
- rect(x-4,y-12,8,12,ink)
+ // タイトル画面
+ if(mode=='home'){
+  let z=Math.min(W/65,H/94)
 
- // 旗
- rect(x-1,y-52,2,20,ink)
- rect(x+1,y-51,13,8,'#fa3556')
+  // 星のきらめき
+  for(let i=0;i<32;i++){
+   let x=i*173%W
+   let y=(i*97+t*14)%H
 
- for(let i=-1;i<=1;i++){
-  rect(x+i*9-3,y-38,6,9,white)
+   box(x-3,y,7,1,gold)
+   box(x,y-3,1,7,gold)
+  }
+
+  // タイトルキャラクター
+  for(let [i,x,y,m] of [
+   [17,.5,.465,1.12],
+   [0,.23,.62,.72],
+   [2,.42,.64,1],
+   [3,.67,.61,.94]
+  ]){
+   if(i!=17){
+    oval(x*W,y*H,7*z,2*z,mint)
+
+    oval(
+     x*W,y*H,
+     6.8*z,1.7*z,
+     '#235370'
+    )
+   }
+
+   sprite(
+    i,
+    x*W,
+    y*H+Math.sin(t*3+i)*3,
+    z*m
+   )
+  }
  }
+
+ if(mode!='fight'){
+  c.restore()
+  return
+ }
+
+ let id=hand[sel]?.id
 
  // 配置可能範囲
- if(selected>=0){
-  rect(X(35),Y+4,X(845),29,'#fff7a963')
+ if(sel>=0&&id!=8){
+  let y=id<6?185:0
+
+  poly([
+   project(-300,y),
+   project(300,y),
+   project(300,540),
+   project(-300,540)
+  ],id<6?'#5afaff55':'#ffbe5d55')
+
+  c.strokeStyle=gold
+  c.lineWidth=2
+  c.stroke()
  }
 
- // 罠
- for(let t of traps){
-  sprite(t.id,X(t.x),Y+t.y,1)
- }
+ // Y座標順にソートして、奥から手前へ描画
+ let objects=[...traps,...units].sort(
+  (a,b)=>a.y-b.y
+ )
 
- // ユニット
- for(let u of mobs){
-  let x=X(u.x)
-  let y=Y+u.y
-  let z=u.id==17?3:W>300?2:1.5
+ for(let u of objects){
+  let [x,y]=project(u.x,u.y)
+
+  // 罠
+  if(!u.max){
+   sprite(
+    u.id,x,y+8,
+    2.6*scale(u.y)
+   )
+   continue
+  }
+
+  // ユニットの大きさ
+  let z=size(u)
+
+  // ボスが画面上部に隠れないよう調整
+  if(u.id==17){
+   y=Math.max(
+    y,
+    icons[17].height*z+29
+   )
+  }
+
+  u.flash-=dt
 
   // 影
-  rect(x-5*z,y,10*z,2,'#87405166')
+  oval(x,y,6*z,2*z,'#11182c77')
 
-  // 待機・移動モーション
+  // 合体可能・投射可能な味方を強調
+  if(eligible(u,id)){
+   oval(
+    x,
+    y-5*z,
+    7*z+4,
+    7*z+4,
+    '#ffdf5c44'
+   )
+
+   c.strokeStyle=gold
+   c.lineWidth=3
+   c.stroke()
+  }
+
+  // 投射時の放物線
+  y-=Math.sin(
+   Math.PI*u.fly/.55
+  )*H*.25
+
+  // 通常モーション
   sprite(
-   u.id,x,
-   y+(u.hit>0?-3:Math.sin(clock*5+u.x)*1.3),
+   u.id,
+   x,
+   y+(
+    u.flash>0
+     ?-4
+     :Math.sin(clock*6+u.x)*2
+   ),
    z
   )
 
-  // HPバー
-  y-=art[u.id].length*z+6
+  // ユニットHP
+  y-=icons[u.id].height*z+5
 
-  rect(x-8,y,16,3,ink)
+  box(x-10,y,20,4,ink)
 
-  rect(
-   x-7,y+1,14*u.hp/u.max,1,
-   u.ice>0?'cyan':u.enemy?'#ff6472':'#84ff58'
+  box(
+   x-9,y+1,
+   18*Math.max(0,u.hp)/u.max,
+   2,
+   u.ice>0
+    ?'cyan'
+    :u.enemy?'#ff715f':mint
+  )
+
+  // 合体レベル
+  if(u.lvl>1){
+   label(
+    'Lv.'+u.lvl,
+    x,y-2,gold,11
+   )
+  }
+ }
+
+ // ダメージ数字・攻撃線・破裂エフェクト
+ for(let a of fx){
+  a.t-=dt
+
+  let [x,y]=project(a.x,a.y)
+
+  if(a.end){
+   line(
+    [x,y-10],
+    project(a.end.x,a.end.y),
+    a.col
+   )
+
+  }else if(a.s){
+   label(
+    a.s,
+    x,
+    y-20-(.8-a.t)*44,
+    a.col
+   )
+
+  }else{
+   box(
+    x+a.dx*(.43-a.t),
+    y-10+a.dy*(.43-a.t),
+    4,4,
+    a.col
+   )
+  }
+ }
+
+ fx=fx.filter(a=>a.t>0)
+
+ // ボスHPバー
+ let boss=foes().find(u=>u.id==17)
+
+ if(boss){
+  box(W*.19,7,W*.62,16,ink)
+
+  box(
+   W*.19,
+   7,
+   W*.62*boss.hp/boss.max,
+   16,
+   '#dd3874'
+  )
+
+  label(
+   '竜王　'+boss.hp,
+   W/2,20,'white'
   )
  }
 
- // ダメージ・攻撃・破裂エフェクト
- for(let a of fx){
-  let x=X(a.x),y=Y+a.y
+ c.restore()
 
-  if(a.s){
-   ctx.font='bold 10px monospace'
-   ctx.textAlign='center'
-   ctx.lineWidth=2
-   ctx.strokeStyle=ink
-
-   ctx.strokeText(a.s,x,y)
-
-   ctx.fillStyle=a.color
-   ctx.fillText(a.s,x,y)
-
-  }else if(a.end){
-   ctx.beginPath()
-   ctx.moveTo(x,y)
-   ctx.lineTo(X(a.end.x),Y+a.end.y-8)
-   ctx.strokeStyle=a.color
-   ctx.lineWidth=2
-   ctx.stroke()
-
-  }else{
-   rect(x,y,2,2,a.color)
-  }
- }
-
- ctx.restore()
  hud()
 }
 
+// ==================================================
 // メインループ
-let prev=0
+// ==================================================
+
+let last=0
 
 function frame(ms){
- let dt=Math.min(.1,(ms-prev)/1000)
- prev=ms
+ let dt=Math.min(.1,(ms-last)/1000)
 
- // 更新間隔を最大1/60秒に分割
- if(mode=='play'){
-  while(dt>0&&mode=='play'){
-   step(Math.min(dt,1/60))
-   dt-=1/60
-  }
+ last=ms
+
+ msg-=dt
+ shake-=dt
+
+ // 倍速時も物理更新は最大1/60秒ずつ処理
+ // speed=0では戦闘だけを停止して入力は維持
+ for(
+  let d=dt*speed;
+  d>0&&mode=='fight';
+  d-=1/60
+ ){
+  step(Math.min(d,1/60))
  }
 
- ctx.drawImage(bg,0,0)
-
- if(mode=='title'){
-  title(ms/1000)
- }else{
-  battle()
- }
+ paint(ms/1000,dt)
 
  requestAnimationFrame(frame)
 }
 
-requestAnimationFrame(frame)
+// ==================================================
+// プロンプトのコピー
+// ==================================================
 
-// プロンプトコピー
-$('copy').onclick=async()=>{
- let s=$('prompt').textContent
- let ok=true
-
- try{
-  await navigator.clipboard.writeText(s)
- }catch{
-  // ローカルファイルやClipboard API非対応環境
-  let a=document.createElement('textarea')
-
-  a.value=s
-  document.body.append(a)
-  a.select()
+document.querySelectorAll('section button').forEach(b=>{
+ b.onclick=async()=>{
+  let s=b.previousElementSibling.textContent
+  let ok=true
 
   try{
-   ok=document.execCommand('copy')
+   await navigator.clipboard.writeText(s)
+
   }catch{
-   ok=false
+   // ローカルファイル等でのフォールバック
+   let a=document.createElement('textarea')
+
+   a.value=s
+
+   document.body.append(a)
+   a.select()
+
+   try{
+    ok=document.execCommand('copy')
+   }catch{
+    ok=false
+   }
+
+   a.remove()
   }
 
-  a.remove()
+  b.textContent=ok
+   ?'コピーしました'
+   :'本文を選択してコピーしてください'
+
+  setTimeout(()=>{
+   b.textContent='プロンプトをコピー'
+  },1800)
  }
+})
 
- $('copy').textContent=ok
-  ?'コピーしました'
-  :'本文を選択してコピーしてください'
+// ==================================================
+// 起動
+// ==================================================
 
- setTimeout(()=>{
-  $('copy').textContent='プロンプトをコピー'
- },1800)
-}
+home()
+resize()
+
+new ResizeObserver(resize).observe(field)
+
+requestAnimationFrame(frame)
+
 </script>
 </html>
